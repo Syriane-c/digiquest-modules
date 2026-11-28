@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contenus et supports pédagogiques | DigiQuest</title>
+<meta name="description" content="Pour une formation attrayante, captivante et innovante">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --t9:#2f4f4d;--t8:#3e6664;--t7:#5f8786;--t6:#4a8d86;--t3:#a9c7c4;--mint:#ceecea;--mist:#dce4e4;--mist1:#eef2f2;
+  --paper:#f5f8f8;--ink:#0d1414;--body:#2c3938;--muted:#5b6866;--line:#dde5e4;--sun:#f2c038;--sun1:#fdf3d4;--rose:#b7a6b0;--rose1:#f3eef1;
+  --r:18px;--shadow:0 1px 2px rgba(13,20,20,.05),0 8px 28px rgba(47,79,77,.09);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:'Montserrat',system-ui,sans-serif;font-size:16.5px;line-height:1.65;color:var(--body);background:var(--paper);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+strong,b{font-weight:700;color:var(--ink)}
+em{font-family:'DM Serif Display',Georgia,serif;font-style:normal;font-weight:400;color:var(--t7)}
+svg.lucide{width:1em;height:1em;stroke-width:1.9;flex:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:8px}
+
+/* ---------- Structure ---------- */
+.app{display:grid;grid-template-columns:288px minmax(0,1fr);height:100vh;height:100dvh}
+.side{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side-top{padding:22px 22px 18px;border-bottom:1px solid var(--line)}
+.logo{display:block;width:170px;height:auto}
+.mod{margin-top:14px;font-size:12.5px;font-weight:700;letter-spacing:.4px;color:var(--muted);line-height:1.45}
+.prog{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--t8)}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--mist1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--t7),var(--t6));border-radius:inherit;transition:width .45s ease}
+.nav{flex:1;overflow-y:auto;padding:14px 12px 24px}
+.nav ol{list-style:none;padding:0}
+.chap>button,.sub button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:12px;transition:background .2s,color .2s}
+.chap>button{padding:11px 12px;font-weight:700;font-size:14.5px;color:var(--ink)}
+.chap>button .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--mist1);color:var(--t8);font-size:16px;flex:none;transition:background .2s,color .2s}
+.chap>button:hover{background:var(--mist1)}
+.chap.on>button{background:var(--mist)}
+.chap.on>button .ic{background:var(--t7);color:#fff}
+.chap .ok{margin-left:auto;color:var(--t7);font-size:15px;opacity:0;transition:opacity .2s}
+.chap.done .ok{opacity:1}
+.sub{list-style:none;padding:2px 0 8px 28px;margin-left:16px;border-left:2px solid var(--mist1);display:none}
+.chap.on .sub,.chap.open .sub{display:block}
+.sub button{padding:7px 10px;font-size:13.5px;font-weight:500;color:var(--muted)}
+.sub button::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--line);flex:none;transition:background .2s}
+.sub button.seen::before{background:var(--t3)}
+.sub button:hover{color:var(--ink);background:var(--mist1)}
+.sub button.on{color:var(--ink);font-weight:700}
+.sub button.on::before{background:var(--t7);box-shadow:0 0 0 4px var(--mint)}
+
+.scrim{display:none}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100vh;height:100dvh}
+.topbar{display:none}
+.stage{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scroll-behavior:smooth;background:var(--paper)}
+.stage.cover-on{background:var(--t8)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 28px;background:#fff;border-top:1px solid var(--line)}
+.foot .count{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.3px}
+.nbtn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:99px;font-weight:800;font-size:13.5px;letter-spacing:.7px;text-transform:uppercase;transition:background .2s,color .2s,transform .2s,opacity .2s}
+.nbtn.prev{color:var(--t8);background:var(--mist1)}
+.nbtn.prev:hover{background:var(--mist)}
+.nbtn.next{background:var(--t7);color:#fff}
+.nbtn.next:hover{background:var(--t9);transform:translateX(2px)}
+.nbtn[disabled]{opacity:0;pointer-events:none}
+.nbtn svg{font-size:17px}
+
+/* ---------- Écrans ---------- */
+.screen{display:none;max-width:1080px;margin:0 auto;padding:52px 56px 56px}
+.screen.on{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+.screen>*{flex:none}
+.rv{opacity:0}
+.screen.on .rv{animation:up .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800;letter-spacing:2.6px;text-transform:uppercase;color:var(--t7);margin-bottom:14px}
+.eyebrow::before{content:'';width:26px;height:2px;background:currentColor}
+h2.t{font-size:clamp(28px,3.4vw,40px);font-weight:800;color:var(--ink);letter-spacing:-.8px;line-height:1.12}
+h2.t .en{display:table;margin:14px 0 0;font-size:.4em;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--t8);background:var(--mint);padding:6px 12px;border-radius:99px}
+.lead{font-size:19px;line-height:1.6;font-weight:500;color:var(--ink);margin-top:22px}
+.txt p{margin-top:16px}
+.txt p.lead{margin-top:22px}
+.split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:48px;align-items:center;margin-top:8px}
+.split.even{grid-template-columns:1fr 1fr}
+.visual{position:relative}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:26px}
+
+/* Boutons d'ouverture */
+.more{display:inline-flex;align-items:center;gap:12px;margin-top:28px;padding:14px 22px 14px 14px;border-radius:99px;background:#fff;box-shadow:var(--shadow);font-weight:700;font-size:15px;color:var(--ink);text-align:left;transition:transform .2s,box-shadow .2s}
+.more .pl{width:34px;height:34px;border-radius:50%;background:var(--t7);color:#fff;display:grid;place-items:center;font-size:17px;flex:none;transition:transform .3s}
+.more:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 14px 34px rgba(47,79,77,.16)}
+.more:hover .pl{transform:rotate(90deg)}
+.more.sun .pl{background:var(--sun);color:var(--ink)}
+.mores{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.mores .more{margin-top:0}
+
+/* Couverture */
+.screen.cover{max-width:none;min-height:100%;display:none;align-items:center;justify-content:center;padding:48px 40px}
+.screen.cover.on{display:flex}
+.cv{position:relative;width:100%;max-width:1040px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;background:#fff;border-radius:28px;box-shadow:0 30px 80px rgba(10,30,30,.35);overflow:hidden}
+.cv-txt{padding:56px 48px 56px 56px}
+.cv h1{font-size:clamp(32px,4.2vw,50px);font-weight:800;color:var(--ink);line-height:1.08;letter-spacing:-1.2px}
+.cv h1 em{display:block;font-size:1.04em;letter-spacing:0;color:var(--t7)}
+.cv .logo{width:150px;margin-top:28px}
+.cv-sub{margin-top:18px;font-size:17px;font-weight:500;color:var(--muted);max-width:420px}
+.go{display:inline-flex;align-items:center;gap:12px;margin-top:32px;padding:17px 30px;border-radius:99px;background:var(--t7);color:#fff;font-weight:800;font-size:15px;letter-spacing:1px;text-transform:uppercase;box-shadow:0 10px 26px rgba(95,135,134,.45);transition:background .2s,transform .2s}
+.go:hover{background:var(--t9);transform:translateY(-2px)}
+.cv-art{align-self:stretch;background:var(--mist);position:relative;min-height:420px;display:grid;place-items:center;overflow:hidden}
+.cv-art::before{content:'';position:absolute;width:420px;height:420px;border-radius:50%;background:var(--mint);right:-90px;top:-80px;opacity:.8}
+.cv-art svg.ill{position:relative;width:86%;max-width:400px;height:auto}
+.float{animation:fl 5s ease-in-out infinite}
+.float.d2{animation-delay:-2.5s}
+@keyframes fl{50%{transform:translateY(-8px)}}
+
+/* Introduction : trio */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+.trio .card{padding:20px;display:flex;flex-direction:column;gap:12px}
+.trio .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--mint);color:var(--t9);font-size:21px}
+.trio p{font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.35}
+.trio p::first-letter{text-transform:uppercase}
+
+/* Encadré info */
+.note{margin-top:28px;display:flex;gap:16px;align-items:flex-start;background:var(--sun1);border-radius:var(--r);padding:20px 22px;font-size:15.5px}
+.note .tag{flex:none;font-weight:800;font-size:12px;letter-spacing:1px;background:var(--sun);color:var(--ink);border-radius:99px;padding:5px 11px;margin-top:2px}
+
+/* Grille des 8 types */
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.type{position:relative;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px 18px 18px;text-align:left;display:flex;flex-direction:column;gap:12px;transition:transform .2s,box-shadow .2s;min-height:150px}
+.type:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 16px 36px rgba(47,79,77,.17)}
+.type .n{position:absolute;top:16px;right:18px;font-family:'DM Serif Display',Georgia,serif;font-size:26px;color:var(--mist);line-height:1}
+.type .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--mist1);color:var(--t8);font-size:20px;transition:background .2s,color .2s}
+.type:hover .ic{background:var(--t7);color:#fff}
+.type b{display:block;font-size:15px;line-height:1.3}
+.type small{display:block;font-size:12px;font-weight:700;color:var(--t7);letter-spacing:.3px;margin-top:3px}
+.type .go2{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.vs{grid-column:span 2;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:0;background:#fff;border-radius:var(--r);box-shadow:var(--shadow)}
+.vs .type{box-shadow:none;background:transparent}
+.vs .type:hover{box-shadow:none;transform:none;background:var(--mist1)}
+.vs .vsx{align-self:center;font-family:'DM Serif Display',Georgia,serif;font-size:22px;color:var(--t7);background:var(--mint);width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+
+/* Pastille d'étape (types) */
+.steps{display:flex;gap:6px;margin:0 0 26px;flex-wrap:wrap}
+.steps button{width:30px;height:30px;border-radius:50%;font-size:12.5px;font-weight:800;color:var(--muted);background:#fff;box-shadow:0 0 0 1px var(--line) inset;transition:background .2s,color .2s}
+.steps button:hover{background:var(--mist1)}
+.steps button.on{background:var(--t7);color:#fff;box-shadow:none}
+
+/* Jauges soft / hard */
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.gauge{border-radius:14px;padding:16px 8px 12px;transition:background .3s,opacity .3s}
+.gauge svg{width:100%;max-width:150px;height:auto;overflow:visible}
+.gauge .bg{fill:none;stroke:var(--mist1);stroke-width:12;stroke-linecap:round}
+.gauge .fg{fill:none;stroke:var(--t3);stroke-width:12;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.screen.on .gauge .fg{animation:gfill 1.2s .3s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes gfill{to{stroke-dashoffset:calc(100 - var(--v))}}
+.gauge .pc{font-size:26px;font-weight:800;color:var(--muted);line-height:1;margin-top:-30px}
+.gauge .lb{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:12px;letter-spacing:.3px}
+.gauge.on{background:var(--mist1)}
+.gauge.on .fg{stroke:var(--t7)}
+.gauge.on .pc{color:var(--ink)}
+.gauge.on .lb{color:var(--t8)}
+.gauge:not(.on){opacity:.6}
+.vlabel{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--t7);margin-bottom:18px}
+
+/* Barres (progressif) */
+.unlock{display:flex;flex-direction:column;gap:14px}
+.unlock .row{display:flex;align-items:center;gap:12px}
+.unlock .lk{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--mist1);color:var(--muted);font-size:16px;flex:none}
+.unlock .row.full .lk{background:var(--t7);color:#fff}
+.unlock .tr{flex:1;height:12px;border-radius:99px;background:var(--mist1);overflow:hidden}
+.unlock .tr i{display:block;height:100%;width:0;border-radius:inherit;background:var(--t3)}
+.unlock .row.full .tr i{background:var(--t7)}
+.screen.on .unlock .tr i{animation:wgrow 1.1s cubic-bezier(.3,.7,.2,1) forwards;animation-delay:calc(.3s + var(--d,0)*.15s)}
+@keyframes wgrow{to{width:var(--v)}}
+
+/* Saisons */
+.seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.season{border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;gap:10px;font-weight:700;color:var(--ink);font-size:15px;line-height:1.3}
+.season .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fff;font-size:19px}
+.season:nth-child(1){background:var(--mint)}.season:nth-child(1) .ic{color:var(--t8)}
+.season:nth-child(2){background:var(--rose1)}.season:nth-child(2) .ic{color:#7d6672}
+.season:nth-child(3){background:#e7ecec}.season:nth-child(3) .ic{color:var(--ink)}
+.season:nth-child(4){background:var(--sun1)}.season:nth-child(4) .ic{color:#9a7310}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.duo .card{padding:22px}
+.duo .k{display:inline-block;font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--t8);background:var(--mint);border-radius:99px;padding:5px 11px;margin-bottom:12px}
+.duo .card:nth-child(2) .k{background:var(--sun1);color:#8a6510}
+
+/* Live */
+.live{border-radius:var(--r);overflow:hidden;background:var(--ink);color:#fff;box-shadow:var(--shadow)}
+.live-scr{aspect-ratio:16/10;position:relative;background:linear-gradient(135deg,#2f4f4d,#5f8786);display:grid;place-items:center}
+.live-dot{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:7px;background:#d11f26;font-size:11px;font-weight:800;letter-spacing:1px;padding:5px 10px;border-radius:99px}
+.live-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.live-scr .who{width:84px;height:84px;border-radius:50%;background:var(--mint);display:grid;place-items:center;color:var(--t9);font-size:38px}
+.bub{position:absolute;background:#fff;color:var(--ink);font-size:12px;font-weight:700;padding:8px 12px;border-radius:14px 14px 14px 4px;box-shadow:0 6px 16px rgba(0,0,0,.18);display:flex;gap:4px}
+.bub i{width:6px;height:6px;border-radius:50%;background:var(--t7);display:block;animation:dots 1.2s infinite}
+.bub i:nth-child(2){animation-delay:.2s}.bub i:nth-child(3){animation-delay:.4s}
+@keyframes dots{50%{transform:translateY(-3px);opacity:.4}}
+.bub.b1{right:16px;top:22%}.bub.b2{left:18px;bottom:16%;border-radius:14px 14px 4px 14px}
+.live-bar{display:flex;gap:8px;padding:12px 14px}
+.live-bar span{height:8px;border-radius:99px;background:rgba(255,255,255,.18)}
+
+/* Evergreen */
+.chart{display:flex;align-items:flex-end;gap:12px;height:190px;padding:10px 4px 0;border-bottom:2px solid var(--mist)}
+.chart i{flex:1;height:0;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--t6),var(--t7))}
+.chart i:nth-child(-n+3){background:linear-gradient(180deg,var(--t3),#bcd4d2)}
+.screen.on .chart i{animation:hgrow 1s cubic-bezier(.3,.7,.2,1) forwards;animation-delay:calc(.3s + var(--d)*.12s)}
+@keyframes hgrow{to{height:var(--v)}}
+.inf{display:flex;align-items:center;gap:12px;margin-top:18px;font-weight:700;color:var(--t8);font-size:14px}
+.inf .ic{width:40px;height:40px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:22px}
+
+/* Partenaires */
+.bundle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bundle span{aspect-ratio:3/4;border-radius:12px;display:grid;place-items:center;font-size:26px;color:#fff}
+.bundle span:nth-child(1){background:var(--t7)}.bundle span:nth-child(2){background:var(--rose)}.bundle span:nth-child(3){background:var(--sun);color:var(--ink)}
+.screen.on .bundle span{animation:pop .6s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(.3s + var(--d)*.12s)}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.bundle-lab{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;font-family:'DM Serif Display',Georgia,serif;font-size:26px;color:var(--ink)}
+.bundle-lab svg{color:var(--t7)}
+
+/* Publicités */
+.kpis{display:grid;gap:10px}
+.kpi{display:flex;align-items:center;gap:14px;background:var(--mist1);border-radius:14px;padding:14px 16px;font-weight:700;color:var(--ink)}
+.kpi .ic{width:38px;height:38px;border-radius:11px;background:#fff;display:grid;place-items:center;color:var(--t8);font-size:18px}
+.kpi .tr{margin-left:auto;width:70px;height:8px;border-radius:99px;background:#fff;overflow:hidden}
+.kpi .tr i{display:block;height:100%;width:0;background:var(--t7);border-radius:inherit}
+.screen.on .kpi .tr i{animation:wgrow 1s cubic-bezier(.3,.7,.2,1) forwards;animation-delay:calc(.4s + var(--d)*.15s)}
+.partner{margin-top:26px;display:flex;gap:16px;align-items:center;background:var(--ink);color:#d7e2e1;border-radius:var(--r);padding:20px 22px}
+.partner .ic{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.1);display:grid;place-items:center;color:var(--mint);font-size:22px;flex:none}
+.partner strong{color:#fff}
+
+/* Communauté */
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.tip{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:16px 16px 16px 14px;text-align:left;transition:transform .2s,box-shadow .2s;font-size:15px;line-height:1.4}
+.tip:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 14px 32px rgba(47,79,77,.16)}
+.tip .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--mist1);color:var(--t8);font-size:19px;flex:none;transition:background .2s,color .2s}
+.tip:hover .ic{background:var(--t7);color:#fff}
+.tip .ar{margin-left:auto;color:var(--t7);font-size:18px;flex:none}
+.tip.wide{grid-column:1/-1;background:var(--t8);color:#e6efee}
+.tip.wide strong{color:#fff}
+.tip.wide .ic{background:rgba(255,255,255,.14);color:#fff}
+.tip.wide .ar{color:var(--mint)}
+.tip.wide small{display:block;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mint);margin-bottom:3px}
+.sec-t{margin-top:40px;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--t7);display:flex;align-items:center;gap:10px}
+.sec-t::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* Tunnel */
+.funnel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.funnel div{height:46px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;border-radius:10px;width:var(--w);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%);text-align:center;padding:0 18px;line-height:1.2}
+.funnel div:nth-child(1){background:#a9c7c4;color:var(--ink)}
+.funnel div:nth-child(2){background:#86afab;color:var(--ink)}
+.funnel div:nth-child(3){background:var(--t7)}
+.funnel div:nth-child(4){background:var(--t8)}
+.funnel div:nth-child(5){background:var(--t9);clip-path:none;border-radius:10px}
+.screen.on .funnel div{animation:up .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.3s + var(--d)*.1s)}
+.quote{margin-top:30px;position:relative;padding:24px 26px 24px 64px;background:var(--mint);border-radius:var(--r);font-family:'DM Serif Display',Georgia,serif;font-size:23px;line-height:1.3;color:var(--t9)}
+.quote::before{content:'\201C';position:absolute;left:20px;top:8px;font-size:66px;line-height:1;color:var(--t7);font-family:Georgia,serif}
+.build{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.bcard{position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:26px 22px 22px;text-align:left;display:flex;flex-direction:column;gap:14px;min-height:230px;transition:transform .2s,box-shadow .2s;overflow:hidden}
+.bcard::after{content:'';position:absolute;right:-40px;bottom:-40px;width:130px;height:130px;border-radius:50%;background:var(--mist1);transition:transform .35s}
+.bcard:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 18px 40px rgba(47,79,77,.18)}
+.bcard:hover::after{transform:scale(1.25)}
+.bcard .n{font-family:'DM Serif Display',Georgia,serif;font-size:42px;line-height:1;color:var(--t7)}
+.bcard b{font-size:18px;line-height:1.3;position:relative;z-index:1}
+.bcard .ic{position:absolute;right:20px;top:22px;width:48px;height:48px;border-radius:15px;background:var(--mint);color:var(--t9);display:grid;place-items:center;font-size:23px}
+.bcard .op{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--t8);position:relative;z-index:1}
+
+/* ---------- Fenêtres ---------- */
+.ov{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(13,20,20,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.ov.open{opacity:1;visibility:visible}
+.sheet{background:#fff;border-radius:24px;width:100%;max-width:780px;max-height:min(88vh,920px);max-height:min(88dvh,920px);display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.3);transform:translateY(20px) scale(.98);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.ov.open .sheet{transform:none}
+.sheet-h{display:flex;align-items:center;gap:14px;padding:20px 20px 18px 28px;border-bottom:1px solid var(--line)}
+.sheet-h h3{flex:1;font-size:19px;font-weight:800;color:var(--ink);line-height:1.3}
+.x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--mist1);color:var(--ink);font-size:21px;flex:none;transition:background .2s,transform .2s}
+.x:hover{background:var(--mist);transform:rotate(90deg)}
+.sheet-b{overflow-y:auto;padding:24px 28px 30px;overscroll-behavior:contain}
+.sheet-b p{margin-top:14px}
+.sheet-b p:first-child{margin-top:0}
+.sheet-b .lead{font-size:17.5px;margin-top:0}
+.sheet-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+.sheet-f button{font-weight:800;font-size:13.5px;letter-spacing:.7px;text-transform:uppercase;color:#fff;background:var(--t7);padding:12px 22px;border-radius:99px}
+.sheet-f button:hover{background:var(--t9)}
+
+.pts{display:grid;gap:10px;margin-top:18px}
+.pts.g2{grid-template-columns:1fr 1fr}
+.pt{background:var(--paper);border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.55}
+.pt>strong:first-child{display:block;margin-bottom:4px;font-size:15.5px}
+.pt.ic{display:flex;gap:14px}
+.pt.ic>.i{width:36px;height:36px;border-radius:11px;background:#fff;color:var(--t8);display:grid;place-items:center;font-size:17px;flex:none}
+.check{list-style:none;padding:0;display:grid;gap:10px;margin-top:18px}
+.check li{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border-radius:14px;padding:14px 16px;font-size:15.5px;line-height:1.5}
+.check li::before{content:'';flex:none;width:22px;height:22px;border-radius:50%;margin-top:1px;background:var(--t7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/13px no-repeat}
+.flow{display:grid;gap:0;margin-top:20px;position:relative}
+.fstep{display:grid;grid-template-columns:44px 1fr;gap:16px;position:relative;padding-bottom:22px}
+.fstep:last-child{padding-bottom:0}
+.fstep::before{content:'';position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--mist)}
+.fstep:last-child::before{display:none}
+.fstep .num{width:44px;height:44px;border-radius:50%;background:var(--t7);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;position:relative;z-index:1}
+.fstep h4{font-size:16.5px;font-weight:800;color:var(--ink);line-height:1.3;padding-top:10px}
+.fstep .aw{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--t8);background:var(--mint);border-radius:99px;padding:4px 10px}
+.fstep p{margin-top:8px;font-size:15.5px}
+.fstep dl{margin:10px 0 0;display:grid;gap:8px}
+.fstep dl div{background:var(--paper);border-radius:12px;padding:10px 14px;font-size:15px}
+.fstep dt{display:inline;font-weight:700;color:var(--ink)}
+.fstep dd{display:inline;margin:0}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4px}
+.tools .grp{background:var(--paper);border-radius:16px;padding:18px}
+.tools .grp h4{font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.35;display:flex;gap:10px;align-items:flex-start}
+.tools .grp h4 .i{width:32px;height:32px;border-radius:10px;background:var(--t7);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.fmt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.fmt div{background:var(--sun1);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.5}
+.fmt strong{display:block;margin-bottom:3px}
+.subh{margin-top:28px;font-size:13px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--t7)}
+
+/* ---------- Tablette et téléphone ---------- */
+@media (max-width:1100px){
+  .types{grid-template-columns:repeat(2,1fr)}
+  .screen{padding:44px 40px 48px}
+}
+@media (max-width:959px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;z-index:80;inset:0 auto 0 0;width:min(330px,88vw);transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 60px rgba(0,0,0,.2)}
+  .side.open{transform:none}
+  .scrim{display:block;position:fixed;inset:0;z-index:70;background:rgba(13,20,20,.45);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .scrim.open{opacity:1;visibility:visible}
+  .topbar{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;background:#fff;border-bottom:1px solid var(--line);position:relative}
+  .menu{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;color:var(--ink);flex:none}
+  .menu:hover{background:var(--mist1)}
+  .tb-t{flex:1;min-width:0}
+  .tb-t b{display:block;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-t span{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+  .tb-logo{width:96px;height:auto;flex:none}
+  .topbar .bar{position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0;background:transparent}
+  .split,.split.even{grid-template-columns:minmax(0,1fr);gap:30px}
+  .visual{position:static}
+  .cv{grid-template-columns:minmax(0,1fr)}
+  .cv-art{min-height:0;padding:30px 0 10px;order:-1}
+  .cv-art::before{width:300px;height:300px;right:-60px;top:-80px}
+  .cv-art svg.ill{width:70%;max-width:330px}
+  .cv-txt{padding:30px 34px 38px}
+  .build{grid-template-columns:minmax(0,1fr)}
+  .bcard{min-height:0;flex-direction:row;align-items:center;padding:20px 20px;gap:16px}
+  .bcard .ic{position:static;order:-1}
+  .bcard .n{display:none}
+  .bcard .op{display:none}
+  .bcard b{flex:1}
+  .bcard::after{display:none}
+  .bcard .arr{display:block}
+}
+.bcard .arr{display:none;color:var(--t7);font-size:20px;flex:none}
+@media (max-width:640px){
+  body{font-size:16px}
+  .screen{padding:26px 16px 34px}
+  .screen.cover{padding:16px}
+  .cv{border-radius:22px}
+  .cv-txt{padding:24px 22px 30px;text-align:center}
+  .cv .logo{margin:22px auto 0}
+  .cv-sub{margin-left:auto;margin-right:auto;font-size:16px}
+  .go{width:100%;justify-content:center}
+  .eyebrow{font-size:11.5px;letter-spacing:2px}
+  .lead{font-size:17.5px}
+  h2.t .en{margin-top:10px}
+  .trio{grid-template-columns:minmax(0,1fr);gap:10px}
+  .trio .card{flex-direction:row;align-items:center;padding:14px 16px}
+  .types{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .type{min-height:0;padding:16px 14px 14px;gap:10px}
+  .type .go2{display:none}
+  .type b{font-size:14px}
+  .type .n{font-size:20px;top:12px;right:13px}
+  .vs{grid-column:1/-1}
+  .vs .vsx{width:34px;height:34px;font-size:18px}
+  .tips{grid-template-columns:minmax(0,1fr)}
+  .duo{grid-template-columns:minmax(0,1fr)}
+  .seasons{grid-template-columns:1fr 1fr;gap:10px}
+  .season{padding:14px;font-size:14px}
+  .card{padding:20px}
+  .foot{padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .nbtn{padding:12px 16px}
+  .nbtn.prev .lbl{display:none}
+  .nbtn.prev{padding:12px}
+  .quote{font-size:20px;padding:20px 20px 20px 54px}
+  .quote::before{left:14px;font-size:56px}
+  .note{flex-direction:column;gap:10px;padding:18px}
+  .more{width:100%}
+  .mores{flex-direction:column}
+  .ov{padding:0;align-items:flex-end}
+  .sheet{border-radius:22px 22px 0 0;max-height:92vh;max-height:92dvh;transform:translateY(100%)}
+  .sheet-h{padding:16px 14px 14px 20px}
+  .sheet-h h3{font-size:17px}
+  .sheet-b{padding:20px 18px 26px}
+  .sheet-f{padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .sheet-f button{width:100%}
+  .pts.g2,.tools,.fmt{grid-template-columns:minmax(0,1fr)}
+  .funnel div{font-size:13px;height:42px}
+}
+@media (max-width:380px){
+  .types{grid-template-columns:minmax(0,1fr)}
+  .vs{grid-template-columns:minmax(0,1fr);}
+  .vs .vsx{justify-self:center;margin:-6px 0}
+  .tb-logo{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* ================= Module « Contenus et supports pédagogiques » ================= */
+a.more,a.bcard{text-decoration:none}
+.build.c4{grid-template-columns:repeat(4,1fr)}
+.bcard .tx{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.bcard small{display:block;font-size:14px;font-weight:500;color:var(--muted);line-height:1.45;position:relative;z-index:1;margin-top:-6px}
+.bcard p.d{font-size:14.5px;line-height:1.5;color:var(--body);position:relative;z-index:1;margin-top:-4px}
+
+/* Étape illustrée */
+.stepviz{border-radius:26px;background:var(--mist);position:relative;overflow:hidden;aspect-ratio:1/1.02;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px}
+.stepviz::before{content:'';position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:var(--mint);top:-18%;right:-22%}
+.stepviz::after{content:'';position:absolute;width:44%;aspect-ratio:1;border-radius:50%;background:#fff;opacity:.55;bottom:-12%;left:-10%}
+.stepviz>*{position:relative;z-index:1}
+.stepviz .big{width:124px;height:124px;border-radius:36px;background:#fff;display:grid;place-items:center;color:var(--t7);font-size:58px;box-shadow:var(--shadow)}
+.stepviz .big svg{stroke-width:1.6}
+.stepviz .k{font-size:12.5px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:var(--t8)}
+.stepviz .w{font-family:'DM Serif Display',Georgia,serif;font-size:40px;line-height:1;color:var(--ink)}
+.stepviz .col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.stepviz .s{font-size:15px;font-weight:600;color:var(--muted);max-width:240px;line-height:1.4}
+.stepviz .dots{display:flex;gap:7px}
+.stepviz .dots i{width:9px;height:9px;border-radius:50%;background:#fff}
+.stepviz .dots i.on{background:var(--t7);width:26px;border-radius:99px}
+.key{margin-top:22px;display:flex;gap:14px;align-items:flex-start;background:var(--mint);border-radius:var(--r);padding:18px 20px;font-weight:600;color:var(--t9);font-size:15.5px;line-height:1.5}
+.key svg{font-size:22px;color:var(--t7);margin-top:1px}
+
+/* Plan : anneau */
+.ring{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:repeat(3,auto);gap:14px 30px;align-items:center;margin-top:46px;position:relative}
+.ring::before{content:'';position:absolute;left:50%;top:50%;width:292px;height:292px;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed var(--t3);pointer-events:none}
+.core{grid-column:2;grid-row:1/4;width:200px;height:200px;border-radius:50%;background:var(--t8);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 0 0 14px var(--mint),0 18px 40px rgba(47,79,77,.25);position:relative;z-index:1}
+.core svg{font-size:30px;color:var(--mint)}
+.core b{color:#fff;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:27px;line-height:1.1;padding:0 18px}
+.node{position:relative;z-index:1;display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;text-align:left;font-size:16px;font-weight:700;color:var(--ink);line-height:1.3;transition:transform .2s,box-shadow .2s}
+.node:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 14px 32px rgba(47,79,77,.16)}
+.node .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--mist1);color:var(--t8);font-size:20px;flex:none;transition:background .2s,color .2s}
+.node:hover .ic{background:var(--t7);color:#fff}
+.node .ar{margin-left:auto;color:var(--t7);font-size:20px;flex:none}
+.node.n1{grid-column:1;grid-row:1}.node.n2{grid-column:3;grid-row:1}.node.n3{grid-column:3;grid-row:2}
+.node.n4{grid-column:3;grid-row:3}.node.n5{grid-column:1;grid-row:3}.node.n6{grid-column:1;grid-row:2}
+.node.n1,.node.n5{margin-right:-18px}.node.n2,.node.n4{margin-left:-18px}
+.node.n6{margin-right:24px}.node.n3{margin-left:24px}
+.advice{margin-top:34px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--t9);border-radius:var(--r);padding:18px 22px}
+.advice .lab{font-size:12.5px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:var(--sun)}
+.advice ul{list-style:none;padding:0;display:flex;gap:10px;flex-wrap:wrap;flex:1}
+.advice li{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:8px 14px 8px 10px;font-size:14px;font-weight:600}
+.advice li svg{color:var(--mint);font-size:17px}
+
+/* Formats */
+.fmts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fcard{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:15px 14px;text-align:left;font-size:15px;font-weight:700;color:var(--ink);line-height:1.3;transition:transform .2s,box-shadow .2s}
+.fcard .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--mist1);color:var(--t8);font-size:19px;flex:none;transition:background .2s,color .2s}
+.fcard .pl{margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--t7);color:#fff;display:grid;place-items:center;font-size:15px;flex:none;transition:transform .3s}
+button.fcard:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 14px 32px rgba(47,79,77,.16)}
+button.fcard:hover .ic{background:var(--t7);color:#fff}
+button.fcard:hover .pl{transform:rotate(90deg)}
+div.fcard{background:var(--mist1);box-shadow:none}
+div.fcard .ic{background:#fff}
+.check.w li{background:#fff;box-shadow:var(--shadow)}
+
+/* Outils */
+.tools.wide{grid-template-columns:repeat(3,1fr);margin-top:28px;gap:16px}
+.tools.wide .grp{background:#fff;box-shadow:var(--shadow);padding:20px}
+.tools.wide .chips span{background:var(--paper);border-color:transparent}
+
+/* Contact */
+.contact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:10px}
+.clist{list-style:none;padding:0;display:grid;gap:10px;margin-top:26px}
+.clist li a,.clist li span.r{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:13px 16px;color:var(--ink);font-weight:700;text-decoration:none;font-size:15.5px;word-break:break-word}
+.clist li a:hover{background:var(--mist1)}
+.clist .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--mint);color:var(--t9);font-size:18px;flex:none}
+.socials{display:flex;gap:10px;margin-top:22px}
+.socials a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--t7);color:#fff;font-size:20px;transition:background .2s,transform .2s}
+.socials a:hover{background:var(--t9);transform:translateY(-2px)}
+.brand{border-radius:28px;background:var(--mist);aspect-ratio:1;display:grid;place-items:center;position:relative;overflow:hidden}
+.brand::before{content:'';position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:var(--mint);top:-14%;right:-16%}
+.brand img{position:relative;width:62%;height:auto;background:#fff;border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+
+/* Accordéons (bulles d'info) */
+.acc{list-style:none;padding:0;display:grid;gap:8px;margin-top:16px}
+.acc-i{background:var(--paper);border-radius:14px;transition:background .2s}
+.acc-h{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.35;border-radius:14px}
+div.acc-h{cursor:default}
+.acc-h .n{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--t8);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.acc-h .n svg{font-size:15px}
+.acc-h .chev{margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--t7);color:#fff;display:grid;place-items:center;font-size:15px;flex:none;transition:transform .3s}
+.acc-i.open{background:var(--mist1)}
+.acc-i.open .chev{transform:rotate(45deg)}
+.acc-b{display:none;padding:0 16px 16px 56px;font-size:15px;line-height:1.6}
+.acc-i.open .acc-b{display:block;animation:up .35s cubic-bezier(.2,.7,.2,1) both}
+.acc-b p+p{margin-top:10px}
+.acc.big .acc-h{font-size:16px;padding:16px}
+.acc.big .acc-b{padding:0 18px 18px}
+.rich ul,.rich ol{padding-left:20px;margin-top:8px}
+.rich li{margin-top:8px}
+.rich li::marker{color:var(--t7);font-weight:700}
+.rich ul ul{margin-top:6px}
+
+/* Image à points cliquables */
+.hotwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start;margin-top:4px}
+.hotwrap.land{grid-template-columns:minmax(0,1fr);gap:20px}
+.hot{background:var(--paper);border-radius:18px;padding:18px}
+.hot-in{position:relative;margin:0 auto}
+.hot-in img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 4px 18px rgba(47,79,77,.16)}
+.pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:800;font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(255,255,255,.95),0 4px 12px rgba(0,0,0,.25);transition:background .2s,color .2s,transform .2s}
+.pin::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--sun);animation:ping 2s infinite;pointer-events:none}
+@keyframes ping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.7);opacity:0}}
+.pin:hover{transform:translate(-50%,-50%) scale(1.1)}
+.pin.on{background:var(--t7);color:#fff}
+.pin.on::after,.hot.used .pin::after{animation:none;opacity:0}
+.hot-cap{margin-top:16px;background:#fff;border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.55;min-height:64px}
+.hot-cap .hint{display:flex;gap:10px;align-items:center;color:var(--muted);font-weight:600}
+.hot-cap .hint svg{color:var(--t7);font-size:18px}
+.hot-cap p+p{margin-top:8px}
+.zoomlink{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;font-weight:700;color:var(--t8);text-decoration:none}
+.zoomlink:hover{color:var(--ink)}
+.bookl{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:11px 18px 11px 12px;border-radius:99px;background:var(--sun1);color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none;transition:background .2s}
+.bookl .i{width:30px;height:30px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:15px}
+.bookl:hover{background:var(--sun)}
+.mecas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mecas span{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;color:var(--ink);line-height:1.3}
+.mecas span::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--t7);flex:none}
+.alert{display:flex;gap:12px;align-items:center;background:var(--sun1);border-radius:14px;padding:14px 16px;font-weight:700;color:var(--ink);margin-bottom:18px}
+.alert svg{color:#9a7310;font-size:20px}
+
+@media (max-width:1100px){
+  .build.c4{grid-template-columns:repeat(2,1fr)}
+  .tools.wide{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:959px){
+  .build.c4{grid-template-columns:minmax(0,1fr)}
+  .bcard small,.bcard p.d{margin-top:2px}
+  .bcard .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+  .ring{grid-template-columns:minmax(0,1fr);gap:10px}
+  .ring::before{display:none}
+  .core{grid-column:auto;grid-row:auto;width:auto;height:auto;border-radius:var(--r);flex-direction:row;padding:18px;box-shadow:none;margin-bottom:6px}
+  .core b{font-size:24px;padding:0}
+  .node{grid-column:auto!important;grid-row:auto!important;margin:0!important}
+  .contact{grid-template-columns:minmax(0,1fr)}
+  .brand{display:none}
+  .stepviz{aspect-ratio:auto;padding:26px 20px;flex-direction:row;justify-content:flex-start;text-align:left;gap:18px}
+  .stepviz .big{width:76px;height:76px;border-radius:22px;font-size:36px}
+  .stepviz .w{font-size:30px}
+  .stepviz .k,.stepviz .dots{display:none}
+  .stepviz .s{max-width:none}
+  .stepviz .col{align-items:flex-start;gap:6px}
+}
+@media (max-width:640px){
+  .fmts{grid-template-columns:minmax(0,1fr);gap:8px}
+  .tools.wide{grid-template-columns:minmax(0,1fr)}
+  .hotwrap{grid-template-columns:minmax(0,1fr)}
+  .mecas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .acc-b{padding:0 14px 14px 14px}
+  .advice{padding:16px}
+  .advice ul{flex-direction:column;align-items:flex-start}
+  .stepviz{padding:20px 16px}
+  .stepviz .big{width:64px;height:64px;font-size:30px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== Menu latéral ========== -->
+  <aside class="side" id="side" aria-label="Sommaire du module">
+    <div class="side-top">
+      <img class="logo" src="img/logo.png" alt="DigiQuest, marketing digital et e-learning">
+      <p class="mod">Contenus et supports pédagogiques</p>
+      <div class="prog"><div class="bar"><i id="barSide"></i></div><span id="pcSide">0 %</span></div>
+    </div>
+    <nav class="nav"><ol id="nav"></ol></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu" id="menuBtn" aria-label="Ouvrir le sommaire" aria-controls="side" aria-expanded="false"><i data-lucide="menu"></i></button>
+      <div class="tb-t"><b id="tbTitle">Accueil</b><span id="tbCount">1 / 14</span></div>
+      <img class="tb-logo" src="img/logo.png" alt="">
+      <div class="bar"><i id="barTop"></i></div>
+    </header>
+
+    <main class="stage" id="stage">
+
+
+<!-- ===================== 1. COUVERTURE ===================== -->
+<section class="screen cover" data-chap="Accueil" data-icon="house" data-short="Accueil">
+  <div class="cv">
+    <div class="cv-txt">
+      <h1 class="rv">Contenus et supports <em>pédagogiques</em></h1>
+      <p class="cv-sub rv">Pour une formation attrayante, captivante et innovante</p>
+      <button class="go rv" data-go="next">Commencer <i data-lucide="arrow-right"></i></button>
+      <img class="logo rv" src="img/logo.png" alt="DigiQuest">
+    </div>
+    <div class="cv-art" aria-hidden="true">
+      <svg class="ill" viewBox="0 0 400 340" fill="none">
+        <rect x="40" y="36" width="300" height="196" rx="18" fill="#fff" stroke="#2f4f4d" stroke-width="3"/>
+        <rect x="40" y="36" width="300" height="34" rx="18" fill="#3e6664"/>
+        <rect x="40" y="54" width="300" height="16" fill="#3e6664"/>
+        <circle cx="62" cy="53" r="5" fill="#f2c038"/><circle cx="80" cy="53" r="5" fill="#b7a6b0"/><circle cx="98" cy="53" r="5" fill="#ceecea"/>
+        <rect x="62" y="88" width="150" height="96" rx="12" fill="#ceecea"/>
+        <circle cx="137" cy="136" r="24" fill="#5f8786"/><path d="M131 124v24l19-12z" fill="#fff"/>
+        <rect x="62" y="196" width="150" height="8" rx="4" fill="#dce4e4"/><rect x="62" y="196" width="92" height="8" rx="4" fill="#5f8786"/>
+        <rect x="230" y="88" width="88" height="10" rx="5" fill="#0d1414"/>
+        <rect x="230" y="108" width="88" height="7" rx="3.5" fill="#dce4e4"/><rect x="230" y="122" width="70" height="7" rx="3.5" fill="#dce4e4"/>
+        <rect x="230" y="144" width="88" height="22" rx="8" fill="#eef2f2"/><circle cx="242" cy="155" r="5" fill="#5f8786"/><rect x="254" y="152" width="50" height="6" rx="3" fill="#a9c7c4"/>
+        <rect x="230" y="172" width="88" height="22" rx="8" fill="#eef2f2"/><circle cx="242" cy="183" r="5" fill="#fff" stroke="#a9c7c4" stroke-width="2"/><rect x="254" y="180" width="40" height="6" rx="3" fill="#a9c7c4"/>
+        <rect x="170" y="232" width="40" height="34" fill="#3e6664"/>
+        <rect x="130" y="264" width="120" height="12" rx="6" fill="#2f4f4d"/>
+        <g class="float"><rect x="300" y="196" width="86" height="64" rx="12" fill="#fff" stroke="#2f4f4d" stroke-width="3"/><circle cx="343" cy="228" r="9" fill="#b7a6b0"/><path d="M343 219v-10M343 237v10M334 228h-14M352 228h14" stroke="#2f4f4d" stroke-width="3" stroke-linecap="round"/><circle cx="317" cy="228" r="4" fill="#5f8786"/><circle cx="369" cy="228" r="4" fill="#5f8786"/><circle cx="343" cy="208" r="3.5" fill="#f2c038"/><circle cx="343" cy="249" r="3.5" fill="#f2c038"/></g>
+        <g class="float d2"><rect x="4" y="146" width="66" height="76" rx="10" fill="#fff" stroke="#2f4f4d" stroke-width="3"/><path d="M18 168l6 6 10-11M18 192l6 6 10-11" stroke="#5f8786" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="166" width="20" height="6" rx="3" fill="#dce4e4"/><rect x="40" y="190" width="20" height="6" rx="3" fill="#dce4e4"/></g>
+        <g class="float"><path d="M330 8l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="#f2c038"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. BRAINSTORMING ===================== -->
+<section class="screen" id="brainstorming" data-chap="Brainstorming" data-icon="lightbulb" data-short="Les 4 étapes">
+  <p class="eyebrow rv">Brainstorming</p>
+  <h2 class="t rv">Brainstorming</h2>
+  <div class="build c4">
+    <button class="bcard rv" data-goto="noter"><span class="n">1</span><span class="ic"><i data-lucide="pen-line"></i></span><span class="tx"><b>Noter</b><small>Écrire toutes ses idées</small></span><span class="op">Découvrir <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-goto="classer"><span class="n">2</span><span class="ic"><i data-lucide="layers"></i></span><span class="tx"><b>Classer</b><small>Regrouper et classer ses idées</small></span><span class="op">Découvrir <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-goto="enrichir"><span class="n">3</span><span class="ic"><i data-lucide="book-open"></i></span><span class="tx"><b>Enrichir</b><small>S’inspirer de ce qui existe déjà</small></span><span class="op">Découvrir <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-goto="selectionner"><span class="n">4</span><span class="ic"><i data-lucide="list-checks"></i></span><span class="tx"><b>Sélectionner</b><small>Sélectionnez les meilleures idées</small></span><span class="op">Découvrir <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+  </div>
+</section>
+
+<!-- ===================== 3. ÉCRIRE SES IDÉES ===================== -->
+<section class="screen" id="noter" data-chap="Brainstorming" data-short="Écrire ses idées" data-type="1">
+  <div class="split">
+    <div>
+      <p class="eyebrow rv">Brainstorming</p>
+      <h2 class="t rv">Écrire ses idées</h2>
+      <p class="lead rv">Pour commencer, prenez le support de votre choix, qu'il s'agisse d'un ordinateur, d'un carnet de notes ou d'un tableau blanc.</p>
+      <p class="rv" style="margin-top:16px">Sans vous soucier de l'organisation, de la classification ou de la structure, laissez simplement vos idées jaillir. Notez tout ce qui vous vient à l'esprit en rapport avec le sujet de votre formation.</p>
+      <p class="rv" style="margin-top:16px">Cette première étape consiste à laisser libre cours à votre créativité, sans vous soucier de la cohérence ou de la pertinence. <strong>L'objectif est de capturer le maximum d'idées, même les plus farfelues.</strong></p>
+      <div class="key rv"><i data-lucide="arrow-right-circle"></i><p>Une fois que vous aurez déversé toutes vos idées sur le papier, vous pourrez passer à l'étape suivante, celle du tri, de la classification et de l'organisation de ces idées pour construire une formation en ligne enrichissante et bien structurée.</p></div>
+    </div>
+    <div class="visual rv">
+      <div class="stepviz" aria-hidden="true"><span class="big"><i data-lucide="pen-line"></i></span><span class="col"><span class="k">Étape 1</span><span class="w">Noter</span><span class="s">Écrire toutes ses idées</span></span><span class="dots"><i class="on"></i><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. CLASSER SES IDÉES ===================== -->
+<section class="screen" id="classer" data-chap="Brainstorming" data-short="Classer ses idées" data-type="2">
+  <div class="split">
+    <div>
+      <p class="eyebrow rv">Brainstorming</p>
+      <h2 class="t rv">Classer ses idées</h2>
+      <p class="lead rv">Après avoir généré un foisonnement d'idées, il est temps d'entrer dans la 2ème phase essentielle : <strong>classer et organiser ces idées</strong>.</p>
+      <p class="rv" style="margin-top:16px">Pour ce faire, examinez attentivement toutes les idées que vous avez notées, identifiez les thèmes, les concepts et les informations qui se rejoignent ou qui se complètent.</p>
+      <p class="rv" style="margin-top:16px">Commencez à regrouper les idées similaires, créant ainsi des catégories ou des sections logiques pour votre formation en ligne. Il peut s'agir de sous-thèmes, de modules ou de chapitres, selon la structure de votre formation.</p>
+      <p class="rv" style="margin-top:16px">Une fois que vous avez établi des catégories et une hiérarchie pour vos idées, organisez-les de manière séquentielle pour créer un flux cohérent. Assurez-vous que le contenu s'enchaîne naturellement et que les informations se suivent de manière logique.</p>
+      <div class="key rv"><i data-lucide="sparkles"></i><p>Cette phase est cruciale pour transformer un amas d'idées en une formation en ligne structurée et efficace.</p></div>
+    </div>
+    <div class="visual rv">
+      <div class="stepviz" aria-hidden="true"><span class="big"><i data-lucide="layers"></i></span><span class="col"><span class="k">Étape 2</span><span class="w">Classer</span><span class="s">Regrouper et classer ses idées</span></span><span class="dots"><i></i><i class="on"></i><i></i><i></i></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. ENRICHIR SES CONTENUS ===================== -->
+<section class="screen" id="enrichir" data-chap="Brainstorming" data-short="Enrichir ses contenus" data-type="3">
+  <div class="split">
+    <div>
+      <p class="eyebrow rv">Brainstorming</p>
+      <h2 class="t rv">Enrichir ses contenus</h2>
+      <p class="lead rv">La 3ème étape cruciale du brainstorming pour votre formation en ligne consiste à enrichir vos idées en explorant les sources déjà existantes. <strong>Il ne s'agit pas de copier-coller, mais d'apprendre et de s'inspirer.</strong></p>
+      <p class="rv" style="margin-top:16px">Consultez des formations concurrentes, explorez internet, lisez des livres pertinents, et examinez tout ce qui existe. Cherchez des idées auxquelles vous n'auriez peut-être pas pensé, des angles d'approche innovants et de nouvelles informations.</p>
+      <p class="rv" style="margin-top:16px">L'objectif ici est de s'informer, de comprendre ce qui fonctionne, ce qui manque et ce qui pourrait être amélioré. Ensuite, prenez ces idées et adaptez-les à votre style, avec vos propres explications et analyses.</p>
+      <div class="key rv"><i data-lucide="sparkles"></i><p>C'est ainsi que vous créerez une formation en ligne complète, originale, en vous appuyant sur une base solide de connaissances existantes.</p></div>
+    </div>
+    <div class="visual rv">
+      <div class="stepviz" aria-hidden="true"><span class="big"><i data-lucide="book-open"></i></span><span class="col"><span class="k">Étape 3</span><span class="w">Enrichir</span><span class="s">S’inspirer de ce qui existe déjà</span></span><span class="dots"><i></i><i></i><i class="on"></i><i></i></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. SÉLECTIONNER ET PRIORISER ===================== -->
+<section class="screen" id="selectionner" data-chap="Brainstorming" data-short="Sélectionner et prioriser" data-type="4">
+  <div class="split">
+    <div>
+      <p class="eyebrow rv">Brainstorming</p>
+      <h2 class="t rv">Sélectionner et prioriser</h2>
+      <p class="lead rv">La dernière étape du brainstorming pour votre formation en ligne est : <strong>la sélection du contenu pertinent</strong>.</p>
+      <p class="rv" style="margin-top:16px">C'est ici que vous examinez soigneusement toutes les idées et informations que vous avez générées et organisées. Priorisez-les en fonction de leur importance et de leur pertinence pour votre public cible. <strong>Il est essentiel de garder votre public à l'esprit à chaque étape.</strong></p>
+      <p class="rv" style="margin-top:16px">Posez-vous la question : qu'est-ce qui sera le plus utile, le plus engageant et le plus impactant pour eux ? Qu'est-ce qui répond aux objectifs et permet d'apporter les compétences nécessaires aux critères de réussite ?</p>
+      <p class="rv" style="margin-top:16px">En éliminant ce qui n'est pas nécessaire et en sélectionnant uniquement le contenu de grande valeur, vous veillerez à ce que votre formation en ligne soit concise, pertinente et mémorable. C'est ainsi que vous créerez une expérience d'apprentissage efficace pour votre public.</p>
+      <div class="key rv"><i data-lucide="triangle-alert"></i><p>Inutile de mettre toutes vos connaissances et attention à la surcharge d'informations !</p></div>
+    </div>
+    <div class="visual rv">
+      <div class="stepviz" aria-hidden="true"><span class="big"><i data-lucide="list-checks"></i></span><span class="col"><span class="k">Étape 4</span><span class="w">Sélectionner</span><span class="s">Sélectionnez les meilleures idées</span></span><span class="dots"><i></i><i></i><i></i><i class="on"></i></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 7. PLAN ET PROGRAMME ===================== -->
+<section class="screen" id="plan" data-chap="Plan et Programme" data-icon="list-tree" data-short="Plan et Programme">
+  <p class="eyebrow rv">Plan et Programme</p>
+  <h2 class="t rv">Programme de formation</h2>
+  <div class="ring">
+    <div class="core rv"><i data-lucide="map"></i><b>Créer son plan</b></div>
+    <button class="node n1 rv" data-panel="pn-modules"><span class="ic"><i data-lucide="boxes"></i></span>Les modules<i class="ar" data-lucide="plus"></i></button>
+    <button class="node n2 rv" data-panel="pn-chapitres"><span class="ic"><i data-lucide="book-marked"></i></span>Les chapitres<i class="ar" data-lucide="plus"></i></button>
+    <button class="node n3 rv" data-panel="pn-souschap"><span class="ic"><i data-lucide="list-tree"></i></span>Les sous-chapitres<i class="ar" data-lucide="plus"></i></button>
+    <button class="node n4 rv" data-panel="pn-titres"><span class="ic"><i data-lucide="heading"></i></span>Les titres<i class="ar" data-lucide="plus"></i></button>
+    <button class="node n5 rv" data-panel="pn-relecture"><span class="ic"><i data-lucide="scan-eye"></i></span>Relecture<i class="ar" data-lucide="plus"></i></button>
+    <button class="node n6 rv" data-panel="pn-ajustements"><span class="ic"><i data-lucide="sliders-horizontal"></i></span>Ajustements<i class="ar" data-lucide="plus"></i></button>
+  </div>
+  <div class="advice rv">
+    <span class="lab">Conseils</span>
+    <ul>
+      <li><i data-lucide="layout-list"></i>Structurez votre plan</li>
+      <li><i data-lucide="pencil-line"></i>Peaufinez vos titres</li>
+      <li><i data-lucide="users"></i>Faites relire votre plan</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 8. FORMATS ET TYPES DE SUPPORTS ===================== -->
+<section class="screen" id="formats" data-chap="Formats et Types de Supports" data-icon="monitor-play" data-short="Formats et Types de Supports">
+  <p class="eyebrow rv">Formats et Types de Supports</p>
+  <h2 class="t rv">Les formats et types de supports</h2>
+  <div class="split even" style="margin-top:28px;align-items:start">
+    <div class="fmts">
+      <button class="fcard rv" data-panel="pn-voixoff"><span class="ic"><i data-lucide="mic"></i></span>Diaporama + voix-off<span class="pl"><i data-lucide="plus"></i></span></button>
+      <button class="fcard rv" data-panel="pn-diapo"><span class="ic"><i data-lucide="presentation"></i></span>Diaporama + vidéo<span class="pl"><i data-lucide="plus"></i></span></button>
+      <button class="fcard rv" data-panel="pn-video"><span class="ic"><i data-lucide="video"></i></span>Vidéo face caméra<span class="pl"><i data-lucide="plus"></i></span></button>
+      <button class="fcard rv" data-panel="pn-video"><span class="ic"><i data-lucide="monitor"></i></span>Capture d'écran<span class="pl"><i data-lucide="plus"></i></span></button>
+      <div class="fcard rv"><span class="ic"><i data-lucide="file-text"></i></span>Textes</div>
+      <button class="fcard rv" data-panel="pn-webinaires"><span class="ic"><i data-lucide="radio"></i></span>Lives, webinaires<span class="pl"><i data-lucide="plus"></i></span></button>
+    </div>
+    <div>
+      <ul class="check w" style="margin-top:0">
+        <li class="rv">Variez, mixez et diversifiez les formats et types de contenus pour favoriser l'engagement, l'apprentissage et la mémorisation de vos élèves.</li>
+        <li class="rv">Pour choisir et sélectionner les formats des supports de formation, il est important de considérer les préférences de vos futurs apprenants mais aussi votre propre aisance dans le mode de présentation.</li>
+        <li class="rv">N'hésitez pas à proposer des contenus concrets pour pouvoir se projeter plus facilement en situation réelle (mise en situation, exemples...).</li>
+      </ul>
+      <button class="more sun rv" data-panel="pn-dernier"><span class="pl"><i data-lucide="plus"></i></span>Dernier conseil</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 9. OUTILS (1) ===================== -->
+<section class="screen" id="outils" data-chap="Outils" data-icon="wrench" data-short="Créer et monter">
+  <p class="eyebrow rv">Outils</p>
+  <h2 class="t rv">Les Outils</h2>
+  <div class="tools wide">
+    <div class="grp rv"><h4><span class="i"><i data-lucide="presentation"></i></span>Création des présentations et slides</h4><div class="chips"><span>CANVA</span></div></div>
+    <div class="grp rv"><h4><span class="i"><i data-lucide="mouse-pointer-click"></i></span>Création des modules interactifs</h4><div class="chips"><span>GENIALLY</span><span>PREZI</span></div></div>
+    <div class="grp rv"><h4><span class="i"><i data-lucide="circle-help"></i></span>Création des Quiz</h4><div class="chips"><span>Quizlet</span><span>Quizizz</span></div></div>
+    <div class="grp rv"><h4><span class="i"><i data-lucide="monitor-dot"></i></span>Captures d'écran et enregistrement vidéos</h4><div class="chips"><span>OBS</span></div></div>
+    <div class="grp rv"><h4><span class="i"><i data-lucide="clapperboard"></i></span>Montages vidéos</h4><div class="chips"><span>Capcut</span><span>Filmora</span></div></div>
+    <div class="grp rv"><h4><span class="i"><i data-lucide="network"></i></span>Création de Facilitateurs visuels</h4><div class="chips"><span>MindMeister</span><span>CANVA</span><span>Infogram</span><span>Excalidraw</span><span>Procreate</span></div></div>
+  </div>
+</section>
+
+<!-- ===================== 10. OUTILS (2) ===================== -->
+<section class="screen" data-chap="Outils" data-short="Banques et modèles">
+  <p class="eyebrow rv">Outils</p>
+  <h2 class="t rv">Les Outils</h2>
+  <div class="tools wide">
+    <div class="grp rv"><h4><span class="i"><i data-lucide="image"></i></span>Banque d'images libres de droits</h4><div class="chips"><span>O-dan</span><span>Pixabay</span><span>Unsplash</span></div></div>
+    <div class="grp rv"><h4><span class="i"><i data-lucide="shapes"></i></span>Banque d'icônes</h4><div class="chips"><span>Flaticon</span></div></div>
+    <div class="grp rv"><h4><span class="i"><i data-lucide="pen-tool"></i></span>Banque d'images vectorielles</h4><div class="chips"><span>StorySet</span></div></div>
+    <div class="grp rv"><h4><span class="i"><i data-lucide="layout-template"></i></span>Modèles</h4><div class="chips"><span>Envato Elements</span><span>Creative Market</span></div></div>
+    <div class="grp rv"><h4><span class="i"><i data-lucide="audio-lines"></i></span>Voix-off</h4><div class="chips"><span>Audacity</span><span>Eleven Labs</span></div></div>
+    <div class="grp rv"><h4><span class="i"><i data-lucide="graduation-cap"></i></span>Modules e-learning</h4><div class="chips"><span>Captivate</span><span>Articulate 360</span></div></div>
+  </div>
+</section>
+
+<!-- ===================== 11. FACILITATEURS VISUELS ===================== -->
+<section class="screen" id="facilitateurs" data-chap="Facilitateurs Visuels" data-icon="network" data-short="Facilitateurs Visuels">
+  <p class="eyebrow rv">Facilitateurs Visuels</p>
+  <h2 class="t rv">Les Facilitateurs Visuels</h2>
+  <div class="build">
+    <button class="bcard rv" data-panel="pn-infographie"><span class="n">1</span><span class="ic"><i data-lucide="chart-column-big"></i></span><b>Les Infographies</b><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-panel="pn-mindmap"><span class="n">2</span><span class="ic"><i data-lucide="network"></i></span><b>Les MindMap (Cartes mentales)</b><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-panel="pn-sketch"><span class="n">3</span><span class="ic"><i data-lucide="pencil-ruler"></i></span><b>Les Sketchnotes</b><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+  </div>
+  <div><button class="more sun rv" data-panel="pn-saviez"><span class="pl"><i data-lucide="plus"></i></span>Le saviez-vous ?</button></div>
+</section>
+
+<!-- ===================== 12. TESTS, ÉVALUATIONS, QUIZ ===================== -->
+<section class="screen" id="tests" data-chap="Tests, Évaluations, Quiz et Questionnaires" data-icon="clipboard-check" data-short="Tests, Évaluations, Quiz et Questionnaires">
+  <h2 class="t rv">Tests, Évaluations, Quiz et Questionnaires</h2>
+  <div class="build">
+    <button class="bcard rv" data-panel="pn-competences"><span class="n">1</span><span class="ic"><i data-lucide="network"></i></span><span class="tx"><b>Les compétences</b><p class="d">Lister l’ensemble des compétences que les élèves doivent acquérir.</p></span><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-panel="pn-criteres"><span class="n">2</span><span class="ic"><i data-lucide="flag"></i></span><span class="tx"><b>Les critères de réussite</b><p class="d">Établir un critère de réussite en face de chaque compétence.</p></span><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-panel="pn-evaluations"><span class="n">3</span><span class="ic"><i data-lucide="file-check"></i></span><span class="tx"><b>Les moyens de valider les acquis</b><p class="d">Lister les modalités pour évaluer les compétences des apprenants : quiz, évaluations, exercices, etc.</p></span><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+  </div>
+</section>
+
+<!-- ===================== 13. GAMIFICATION ===================== -->
+<section class="screen" id="gamification" data-chap="Gamification" data-icon="gamepad-2" data-short="Gamification">
+  <p class="eyebrow rv">Gamification</p>
+  <h2 class="t rv">Gamification</h2>
+  <div class="build">
+    <button class="bcard rv" data-panel="pn-gamif-def"><span class="n">1</span><span class="ic"><i data-lucide="puzzle"></i></span><b>Définition</b><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-panel="pn-gamif-avantages"><span class="n">2</span><span class="ic"><i data-lucide="trophy"></i></span><b>Avantages</b><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-panel="pn-gamif-mise"><span class="n">3</span><span class="ic"><i data-lucide="rocket"></i></span><b>Mise en place</b><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+  </div>
+  <div><a class="more sun rv" href="https://www.amazon.fr/bo%C3%AEte-%C3%A0-outils-gamification/dp/210081690X/" target="_blank" rel="noopener"><span class="pl"><i data-lucide="book-open"></i></span>Livre pour aller plus loin</a></div>
+</section>
+
+<!-- ===================== 14. CONTACT ===================== -->
+<section class="screen" id="contact" data-chap="Contact" data-icon="mail" data-short="Contact">
+  <div class="contact">
+    <div>
+      <p class="eyebrow rv">DigiQuest</p>
+      <h2 class="t rv">Contact</h2>
+      <ul class="clist">
+        <li class="rv"><a href="tel:+33640713513"><span class="ic"><i data-lucide="phone"></i></span>06.40.71.35.13</a></li>
+        <li class="rv"><a href="mailto:contact@digiquest.fr"><span class="ic"><i data-lucide="mail"></i></span>contact@digiquest.fr</a></li>
+        <li class="rv"><a href="https://www.digiquest.fr" target="_blank" rel="noopener"><span class="ic"><i data-lucide="globe"></i></span>www.digiquest.fr</a></li>
+        <li class="rv"><span class="r"><span class="ic"><i data-lucide="map-pin"></i></span>France</span></li>
+      </ul>
+      <div class="socials rv">
+        <a href="https://www.facebook.com/profile.php?id=100086266580762" target="_blank" rel="noopener" aria-label="Facebook"><i data-lucide="facebook"></i></a>
+        <a href="https://www.linkedin.com/in/syriane-coolsaet-7a3019135/" target="_blank" rel="noopener" aria-label="LinkedIn"><i data-lucide="linkedin"></i></a>
+        <a href="https://www.instagram.com/digiquest_elearning/" target="_blank" rel="noopener" aria-label="Instagram"><i data-lucide="instagram"></i></a>
+      </div>
+    </div>
+    <div class="brand rv" aria-hidden="true"><img src="img/logo.png" alt=""></div>
+  </div>
+</section>
+
+    </main>
+
+    <footer class="foot">
+      <button class="nbtn prev" id="prev" aria-label="Page précédente"><i data-lucide="arrow-left"></i><span class="lbl">Précédent</span></button>
+      <span class="count" id="count">1 / 14</span>
+      <button class="nbtn next" id="next"><span id="nextLbl">Suivant</span><i data-lucide="arrow-right"></i></button>
+    </footer>
+  </div>
+</div>
+
+<!-- ===================== FENÊTRE ===================== -->
+<div class="ov" id="ov" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-h"><h3 id="sheetTitle"></h3><button class="x" id="sheetX" aria-label="Fermer"><i data-lucide="x"></i></button></div>
+    <div class="sheet-b" id="sheetBody"></div>
+    <div class="sheet-f"><button id="sheetOk">Fermer</button></div>
+  </div>
+</div>
+
+<!-- ===================== CONTENUS DES FENÊTRES ===================== -->
+
+<!-- Plan : les modules -->
+<template id="pn-modules" data-title="Les modules">
+  <div class="flow">
+    <div class="fstep"><span class="num">1</span><div><h4>Analyser le contenu</h4><p>Divisez le sujet de la formation en grands thèmes ou en sujets majeurs.</p></div></div>
+    <div class="fstep"><span class="num">2</span><div><h4>Regrouper le contenu</h4><p>Organisez ces thèmes en groupes logiques pour créer vos modules.</p></div></div>
+    <div class="fstep"><span class="num">3</span><div><h4>Hiérarchiser les modules</h4><p>Classez les modules par ordre de priorité ou de séquence logique pour garantir une progression pédagogique cohérente. Vous avez deux options pour les organiser :</p>
+      <dl><div><dd>En suivant une séquence chronologique, comme un guide étape par étape.</dd></div><div><dd>En ordre croissant de difficulté, en commençant par les leçons les plus simples. Cela peut renforcer la confiance des apprenants.</dd></div></dl></div></div>
+    <div class="fstep"><span class="num">4</span><div><h4>Veiller à l'équilibrage</h4><p>Assurez-vous que les modules sont d'une durée raisonnable et équivalente, ni trop courts ni trop longs, pour maintenir l'engagement des apprenants.</p></div></div>
+    <div class="fstep"><span class="num">5</span><div><h4>Définir le nombre et le type de modules</h4>
+      <dl><div><dt>Cours synchrones à distance</dt> <dd>(se déroule en temps réel avec une interaction en direct avec le formateur via une visioconférence par exemple),</dd></div><div><dt>cours asynchrones à distance</dt> <dd>(permet aux apprenants d'accéder au contenu et de progresser à leur propre rythme, sans exigence de participation en temps réel, grâce à des ressources préenregistrées et des activités indépendantes),</dd></div><div><dd>en grand groupe, en sous-groupe, en tâches individualisées ou en situation de travail.</dd></div></dl></div></div>
+  </div>
+</template>
+
+<!-- Plan : les chapitres -->
+<template id="pn-chapitres" data-title="Les chapitres">
+  <p class="subh" style="margin-top:0">Les étapes pour créer ses chapitres :</p>
+  <ul class="acc">
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">1</span>Analyser le contenu du module<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Décortiquez le contenu du module en sous-thèmes ou en points clés.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">2</span>Regrouper le contenu<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Organisez ces sous-thèmes en groupes logiques pour créer les chapitres.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">3</span>Hiérarchiser les chapitres<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Classez les chapitres par ordre de séquence logique ou de priorité pour assurer une progression cohérente.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">4</span>Nommer les chapitres<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Attribuez un titre clair et descriptif à chaque chapitre pour indiquer le sujet abordé.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">5</span>Délimiter les chapitres<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Assurez-vous que chaque chapitre a une introduction, un contenu principal, des activités d'apprentissage, des résumés ou synthèses si nécessaire et un point de transition vers le chapitre suivant.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">6</span>Intégrer des objectifs spécifiques pour chaque chapitre<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Chaque chapitre doit avoir des objectifs d'apprentissage spécifiques qui contribuent à l'objectif global du module.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">7</span>Équilibrer la longueur des chapitres<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Veillez à ce que les chapitres aient une durée adaptée pour maintenir l'attention des apprenants, en évitant qu'ils ne soient ni trop courts ni trop longs.</p></div></li>
+  </ul>
+  <p class="subh">Pour chaque chapitre vous pouvez prévoir :</p>
+  <div class="pts g2">
+    <div class="pt ic"><span class="i"><i data-lucide="video"></i></span>Une vidéo</div>
+    <div class="pt ic"><span class="i"><i data-lucide="file-text"></i></span>Un texte pour aller plus loin</div>
+    <div class="pt ic"><span class="i"><i data-lucide="circle-help"></i></span>Un quiz ou un exercice</div>
+    <div class="pt ic"><span class="i"><i data-lucide="network"></i></span>Une fiche récap ou un facilitateur visuel</div>
+  </div>
+</template>
+
+<!-- Plan : les sous-chapitres -->
+<template id="pn-souschap" data-title="Les sous-chapitres">
+  <div class="alert"><i data-lucide="info"></i>Il n'est pas obligatoire de faire des sous-chapitres !</div>
+  <div class="flow">
+    <div class="fstep"><span class="num">1</span><div><h4>Identifier les thèmes ou sujets spécifiques</h4><p>Pour chaque chapitre, décomposez les points clés en thèmes ou sujets spécifiques qui nécessitent une explication plus approfondie.</p></div></div>
+    <div class="fstep"><span class="num">2</span><div><h4>Organiser les sous-chapitres</h4><p>Classez les thèmes spécifiques en groupes logiques pour créer les sous-chapitres. Assurez-vous que chaque sous-chapitre a un lien clair avec le chapitre principal.</p></div></div>
+    <div class="fstep"><span class="num">3</span><div><h4>Attribuer des titres aux sous-chapitres</h4><p>Donnez à chaque sous-chapitre un titre clair et descriptif pour indiquer le sujet traité.</p></div></div>
+    <div class="fstep"><span class="num">4</span><div><h4>Planifier le contenu</h4><p>Décidez du contenu, des supports et des activités pédagogiques à inclure dans chaque sous-chapitre pour atteindre les objectifs d'apprentissage.</p></div></div>
+    <div class="fstep"><span class="num">5</span><div><h4>Structurer les sous-chapitres</h4><p>Assurez-vous que chaque sous-chapitre comporte une introduction, un contenu principal, des exemples, des exercices pratiques (le cas échéant), des résumés et une transition vers le sous-chapitre suivant.</p></div></div>
+    <div class="fstep"><span class="num">6</span><div><h4>Assurer la cohérence</h4><p>Veillez à maintenir une structure cohérente entre les sous-chapitres en utilisant des titres et des sous-titres de manière uniforme pour faciliter la navigation et la compréhension.</p></div></div>
+  </div>
+</template>
+
+<!-- Plan : les titres -->
+<template id="pn-titres" data-title="Les titres">
+  <p class="lead">Peaufiner ses titres est très important car ils sont visibles et vos potentiels clients se basent dessus pour être convaincus et acheter votre formation. <strong>Ils doivent donc susciter l’envie !</strong></p>
+  <ul class="acc" style="margin-top:20px">
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">1</span>Soyez clair et descriptif<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Les titres doivent indiquer clairement le contenu du module, du chapitre ou du sous-chapitre. Évitez les titres vagues ou trop généraux.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">2</span>Utilisez des mots-clés pertinents<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Intégrez des mots-clés qui sont importants pour votre domaine ou votre sujet de formation.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">3</span>Mettez en avant les avantages<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Montrez en quoi la formation bénéficiera aux apprenants. Par exemple, au lieu de "Introduction au marketing", optez pour "Développez vos compétences marketing pour augmenter vos ventes."</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">4</span>Utilisez des titres courts et percutants<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Les titres longs peuvent être difficiles à mémoriser. Optez pour des titres courts qui résument l'essentiel.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">5</span>Évoquez les problèmes courants<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Si votre formation résout des problèmes spécifiques, mentionnez-les dans les titres pour attirer ceux qui recherchent des solutions.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">6</span>Utilisez des titres émotionnels<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Les titres qui évoquent des émotions (comme l'excitation, la confiance en soi, le succès) sont plus convaincants. Par exemple, "Atteignez le succès en marketing" plutôt que "Cours de marketing."</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">7</span>Posez des questions<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Les questions dans les titres peuvent susciter la curiosité des apprenants. Par exemple, "Comment devenir un expert en gestion du temps ?"</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">8</span>Utilisez des chiffres et des statistiques<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Les titres qui incluent des chiffres, des pourcentages ou des statistiques peuvent sembler plus concrets et attrayants. Par exemple, "10 stratégies pour augmenter vos ventes en ligne de 50%."</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">9</span>Testez différents titres<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>N'hésitez pas à tester plusieurs titres pour chaque module, chapitre ou sous-chapitre. Vous pouvez obtenir des commentaires de testeurs ou de clients potentiels pour déterminer celui qui suscite le plus d'intérêt.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">10</span>Restez cohérent<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Assurez-vous que les titres sont cohérents dans leur style et leur tonalité tout au long de la formation pour renforcer l'identité de votre cours.</p></div></li>
+  </ul>
+</template>
+
+<!-- Plan : relecture -->
+<template id="pn-relecture" data-title="Relecture">
+  <div class="flow">
+    <div class="fstep"><span class="num">1</span><div><h4>Donnez-vous du temps</h4><p>Ne relisez pas immédiatement après avoir créé le contenu. Laissez reposer votre plan et programme de formation pendant un certain temps pour avoir un regard frais lors de la relecture.</p></div></div>
+    <div class="fstep"><span class="num">2</span><div><h4>Faites une première relecture personnelle</h4><p>Relisez votre plan et programme de formation pour corriger les erreurs grammaticales, orthographiques et de syntaxe. Assurez-vous que le contenu est cohérent et structuré de manière logique.</p></div></div>
+    <div class="fstep"><span class="num">3</span><div><h4>Vérifiez les objectifs d'apprentissage</h4><p>Assurez-vous que les objectifs de chaque module, chapitre et sous-chapitre sont clairement formulés et cohérents avec le contenu.</p></div></div>
+    <div class="fstep"><span class="num">4</span><div><h4>Demandez l'avis de proches ou de collègues</h4><p>Faites relire votre plan et programme de formation à des proches, des amis ou des collègues qui ne sont pas nécessairement des experts dans votre domaine. Leurs commentaires peuvent révéler des confusions ou des incohérences que vous auriez pu manquer.</p></div></div>
+    <div class="fstep"><span class="num">5</span><div><h4>Faites appel à des bêta testeurs</h4><p>Recrutez des bêta testeurs qui correspondent à votre public cible pour suivre la formation. Leurs retours vous permettront d'identifier des problèmes, des incompréhensions et des points faibles dans le contenu et la structure.</p></div></div>
+    <div class="fstep"><span class="num">6</span><div><h4>Écoutez les commentaires</h4><p>Soyez ouvert aux commentaires de vos relecteurs et bêta testeurs. Tenez compte de leurs suggestions pour améliorer la formation.</p></div></div>
+  </div>
+</template>
+
+<!-- Plan : ajustements -->
+<template id="pn-ajustements" data-title="Ajustements">
+  <div class="flow">
+    <div class="fstep"><span class="num">1</span><div><h4>Analysez les commentaires</h4><p>Passez en revue les commentaires des relecteurs et des bêta testeurs de manière approfondie. Identifiez les retours redondants, les reformulations, les incohérences, les erreurs, les confusions, les oublis et les suggestions d'amélioration ou de ressources complémentaires.</p></div></div>
+    <div class="fstep"><span class="num">2</span><div><h4>Corrigez les erreurs et reformulez si nécessaire</h4><p>Corrigez les erreurs grammaticales, orthographiques, de syntaxe et de style. Reformulez certains titres si cela manque de clarté.</p></div></div>
+    <div class="fstep"><span class="num">3</span><div><h4>Mettez à jour le plan</h4><p>Ajoutez ou supprimez des chapitres ou sous-chapitres évoqués par vos relecteurs.</p></div></div>
+    <div class="fstep"><span class="num">4</span><div><h4>Réorganisez si nécessaire</h4><p>Si les commentaires suggèrent que la structure du plan ou du programme doit être améliorée, réorganisez les modules, les chapitres ou les sous-chapitres pour une meilleure cohérence et fluidité.</p></div></div>
+  </div>
+</template>
+
+<!-- Formats : voix-off -->
+<template id="pn-voixoff" data-title="Conseils pour votre voix-off">
+  <div class="pts">
+    <div class="pt ic"><span class="i"><i data-lucide="audio-lines"></i></span><div><strong>Clarté et lenteur</strong>Parlez clairement et à un rythme adapté pour que les apprenants puissent comprendre sans difficulté.</div></div>
+    <div class="pt ic"><span class="i"><i data-lucide="activity"></i></span><div><strong>Variation tonale</strong>Variez l'intonation pour éviter un discours monotone et maintenir l'intérêt de l'audience.</div></div>
+    <div class="pt ic"><span class="i"><i data-lucide="scroll-text"></i></span><div><strong>Scénario bien préparé</strong>Préparez un script ou un plan pour éviter les hésitations et les répétitions inutiles.</div></div>
+    <div class="pt ic"><span class="i"><i data-lucide="mic"></i></span><div><strong>Qualité audio</strong>Utilisez un bon microphone et assurez-vous que l'enregistrement audio est de qualité.</div></div>
+    <div class="pt ic"><span class="i"><i data-lucide="scissors"></i></span><div><strong>Révision et édition</strong>Revoyez et éditez l'audio pour éliminer les erreurs et les bruits de fond.</div></div>
+  </div>
+</template>
+
+<!-- Formats : diaporama -->
+<template id="pn-diapo" data-title="Diaporama de formation">
+  <ul class="acc big" style="margin-top:0">
+    <li class="acc-i open"><button class="acc-h" aria-expanded="true"><span class="n"><i data-lucide="presentation"></i></span>Conseils pour créer un diaporama de formation efficace<span class="chev"><i data-lucide="plus"></i></span></button>
+      <div class="acc-b"><div class="flow" style="margin-top:4px">
+        <div class="fstep"><span class="num">1</span><div><h4>Clarté et simplicité</h4><p>Optez pour un design épuré et évitez la surcharge d'informations. Chaque diapositive devrait avoir un objectif clair.</p></div></div>
+        <div class="fstep"><span class="num">2</span><div><h4>Hiérarchie visuelle</h4><p>Utilisez une structure hiérarchique pour mettre en évidence les points importants et guider le regard de l'apprenant.</p></div></div>
+        <div class="fstep"><span class="num">3</span><div><h4>Support visuel</h4><p>Intégrez des images, des graphiques, des animations et des visuels pour illustrer et renforcer les concepts.</p></div></div>
+        <div class="fstep"><span class="num">4</span><div><h4>Texte concis</h4><p>Limitez le texte à l'essentiel. Utilisez des phrases courtes, des puces et des mots clés.</p></div></div>
+        <div class="fstep"><span class="num">5</span><div><h4>Narration cohérente</h4><p>Assurez-vous que le texte et les visuels soutiennent une narration cohérente et logique.</p></div></div>
+        <div class="fstep"><span class="num">6</span><div><h4>Interactivité</h4><p>Intégrez des éléments interactifs, tels que des questions, des exercices ou des discussions, pour engager les apprenants.</p></div></div>
+        <div class="fstep"><span class="num">7</span><div><h4>Répétition et récapitulation</h4><p>Répétez les points clés et incluez des récapitulatifs pour renforcer la compréhension.</p></div></div>
+        <div class="fstep"><span class="num">8</span><div><h4>Alignement avec les objectifs</h4><p>Assurez-vous que chaque diapositive contribue à l'atteinte des objectifs d'apprentissage.</p></div></div>
+      </div></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="circle-help"></i></span>Questions à se poser lors de la création d'un diaporama de formation<span class="chev"><i data-lucide="plus"></i></span></button>
+      <div class="acc-b"><ul class="check" style="margin-top:4px">
+        <li>Quels sont les objectifs d'apprentissage de cette leçon ou module ? Qu’est-ce que je veux transmettre comme message à mon public cible ?</li>
+        <li>Quels sont les points clés que les apprenants doivent retenir ?</li>
+        <li>Quelle est la meilleure façon d'illustrer ces concepts (images, graphiques, schémas, citations, expressions, anecdotes, exemples, etc.) ?</li>
+        <li>Comment puis-je simplifier et clarifier le contenu ?</li>
+        <li>Est-ce que chaque diapositive a une structure logique et suit un flux narratif cohérent ?</li>
+        <li>Quels éléments interactifs ou exercices puis-je intégrer pour l'engagement des apprenants ? Quelle réaction j’attends de mes apprenants ?</li>
+        <li>Les visuels et le texte sont-ils en adéquation avec le niveau de compétence attendu de mes apprenants ?</li>
+        <li>Y a-t-il des répétitions ou des redondances inutiles à éliminer ?</li>
+        <li>Comment puis-je rendre le diaporama visuellement attrayant tout en maintenant la lisibilité ?</li>
+      </ul></div></li>
+  </ul>
+</template>
+
+<!-- Formats : vidéos -->
+<template id="pn-video" data-title="Conseils pour toutes vos vidéos">
+  <div class="pts">
+    <div class="pt ic"><span class="i"><i data-lucide="timer"></i></span><div>Faire des durées de vidéo assez courtes (entre 3 et 10 minutes max). On parle de <strong>micro-learning</strong>.</div></div>
+    <div class="pt ic"><span class="i"><i data-lucide="clapperboard"></i></span><div>Utilisez CapCut pour vos montages.</div></div>
+  </div>
+  <p class="subh">Conseils pour les vidéos face caméra</p>
+  <ul class="acc">
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="eye"></i></span>Contact visuel<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Regardez directement dans la caméra pour établir un contact visuel avec les apprenants.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="sun"></i></span>Éclairage adéquat<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Assurez-vous d'une bonne source de lumière frontale pour une image claire.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="frame"></i></span>Arrière-plan neutre<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Choisissez un arrière-plan propre et non distrayant.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="scroll-text"></i></span>Script et pratiques<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Préparez un script et pratiquez avant l'enregistrement pour une présentation fluide.</p></div></li>
+  </ul>
+  <p class="subh">Conseils pour les captures d'écran</p>
+  <ul class="acc">
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="scan-eye"></i></span>Clarté<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Assurez-vous que le contenu de l'écran est lisible et clair.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="mouse-pointer-2"></i></span>Mouvements lents<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Évitez des mouvements brusques à l'écran pour une visualisation aisée.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="mic"></i></span>Voix-off explicative<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Utilisez une voix-off pour expliquer ce qui se passe à l'écran.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="highlighter"></i></span>Annotations et mises en évidence<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Utilisez des annotations pour mettre en évidence des points importants.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="scissors"></i></span>Montage précis<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Éditez la vidéo pour supprimer les erreurs et les temps morts.</p></div></li>
+  </ul>
+</template>
+
+<!-- Formats : webinaires -->
+<template id="pn-webinaires" data-title="Conseils pour les webinaires et visioconférences">
+  <div class="flow">
+    <div class="fstep"><span class="num">1</span><div><h4>Planification avancée</h4><p>Planifiez vos sessions en avance, en annonçant date et heure pour que les apprenants puissent s'organiser.</p></div></div>
+    <div class="fstep"><span class="num">2</span><div><h4>Interactivité</h4><p>Encouragez la participation des apprenants avec des questions, des sondages et des discussions en direct.</p></div></div>
+    <div class="fstep"><span class="num">3</span><div><h4>Contenu concis</h4><p>Les présentations doivent être courtes et axées sur les points clés pour maintenir l'attention.</p></div></div>
+    <div class="fstep"><span class="num">4</span><div><h4>Bonne qualité audio et vidéo</h4><p>Assurez-vous d'une connexion Internet stable, d'une qualité audio et vidéo claire.</p></div></div>
+    <div class="fstep"><span class="num">5</span><div><h4>Support technique</h4><p>Ayez un support technique prêt en cas de problèmes techniques.</p></div></div>
+    <div class="fstep"><span class="num">6</span><div><h4>Réponses aux questions</h4><p>Répondez aux questions des apprenants en temps réel pour favoriser l'engagement.</p></div></div>
+    <div class="fstep"><span class="num">7</span><div><h4>Enregistrement</h4><p>Enregistrez les sessions pour que les apprenants puissent les consulter ultérieurement.</p></div></div>
+  </div>
+</template>
+
+<!-- Formats : dernier conseil -->
+<template id="pn-dernier" data-title="Dernier conseil">
+  <p class="lead"><strong>Encouragez aussi l'interaction hors de l'écran !</strong></p>
+  <p>Sur l'écran on sollicite surtout deux sens : la vue et l’audition. Or, les sens ont un lien direct avec les émotions qui sont connectées à notre mémoire. <strong>Plus nous stimulons différents sens, plus la rétention des informations sera meilleure et pérenne.</strong></p>
+  <div class="key"><i data-lucide="footprints"></i><p>Encouragez donc vos apprenants aussi à se déplacer, manipuler, ressentir et aussi faire des pauses en proposant des temps plus diffus pour souffler et intégrer les informations…</p></div>
+</template>
+
+<!-- Facilitateurs : infographie -->
+<template id="pn-infographie" data-title="L'infographie">
+  <div class="hotwrap">
+    <div class="hot">
+      <div class="hot-in" style="max-width:200px">
+        <img src="img/infographie.webp" alt="Exemple d'infographie" width="800" height="2000">
+        <button class="pin" style="--x:94%;--y:9%" data-tip="&lt;p&gt;&lt;strong&gt;Titre explicatif&lt;/strong&gt; : Un titre clair et informatif qui résume le sujet de l'infographie&lt;/p&gt;" aria-label="Élément 1">1</button>
+        <button class="pin" style="--x:6%;--y:48%" data-tip="&lt;p&gt;&lt;strong&gt;Graphiques et visuels&lt;/strong&gt; : Des images (en jpg), des graphiques ou des icônes pour illustrer les données ou les concepts.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Un design attrayant et simple :&lt;/strong&gt; il faut que cela soit visuellement captivant et attire l'attention de manière efficace. Mais attention à rester simple pour que cela soit suffisamment lisible et facile à lire.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Un style graphique :&lt;/strong&gt; Conservez une charte graphique cohérente, restez fidèle à un style et trouvez des transitions entre chaque section.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Source des données&lt;/strong&gt; : La mention des sources de données ou de référence, le cas échéant.&lt;/p&gt;" aria-label="Élément 2">2</button>
+        <button class="pin" style="--x:94%;--y:78%" data-tip="&lt;p&gt;&lt;strong&gt;Texte concis&lt;/strong&gt; : Du texte bref, précis et facile à comprendre pour accompagner les éléments visuels. N'hésitez pas à raconter une histoire et user de l'art du Storytelling pour que vos lecteurs apprennent et retiennent l'information.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Structure logique&lt;/strong&gt; : Une organisation cohérente des informations pour une lecture fluide.&lt;/p&gt;" aria-label="Élément 3">3</button>
+      </div>
+      <div class="hot-cap" aria-live="polite"><span class="hint"><i data-lucide="mouse-pointer-click"></i>Cliquez sur les numéros pour découvrir les éléments d'une infographie.</span></div>
+      <a class="zoomlink" href="img/infographie.webp" target="_blank" rel="noopener"><i data-lucide="zoom-in"></i>Agrandir l'image</a>
+    </div>
+    <div>
+      <p class="lead">C'est une représentation visuelle d'informations, de données ou de concepts complexes.</p>
+      <p>Elle combine des éléments graphiques, tels que des images, des graphiques et du texte, pour présenter de manière concise et attrayante des informations importantes.</p>
+      <ul class="check">
+        <li>Différents types : statistiques, informatives, chronologique, comparative...</li>
+        <li>Largeur entre 600 et 800 px et longueur entre 1800 et 2000 px (max 5000px)</li>
+      </ul>
+    </div>
+  </div>
+</template>
+
+<!-- Facilitateurs : carte mentale -->
+<template id="pn-mindmap" data-title="La carte Mentale">
+  <div class="hotwrap land">
+    <div class="hot">
+      <div class="hot-in">
+        <img src="img/carte-mentale.webp" alt="Exemple de carte mentale" width="1920" height="1080">
+        <button class="pin" style="--x:49%;--y:27%" data-tip="&lt;p&gt;&lt;strong&gt;Le titre&lt;/strong&gt; : Au centre de la carte mentale, un mot ou une image représente le sujet principal.&lt;/p&gt;" aria-label="Élément 1">1</button>
+        <button class="pin" style="--x:44%;--y:76%" data-tip="&lt;p&gt;&lt;strong&gt;Branches principales (plus épaisses)&lt;/strong&gt; : Des branches partent du sujet central, représentant les grandes catégories ou les idées principales.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;1 branche = 1 couleur = 1 titre&lt;/strong&gt;&lt;/p&gt;" aria-label="Élément 2">2</button>
+        <button class="pin" style="--x:24%;--y:95%" data-tip="&lt;p&gt;&lt;strong&gt;Branches secondaires (plus fines)&lt;/strong&gt; : Chaque branche principale se divise en branches secondaires, qui contiennent des détails ou des sous-catégories (les idées secondaires).&lt;/p&gt;&lt;p&gt;&lt;em&gt;Attention ne pas faire de branche verticale. On doit pouvoir tout lire sans avoir à tourner la tête ou la feuille.&lt;/em&gt;&lt;/p&gt;" aria-label="Élément 3">3</button>
+        <button class="pin" style="--x:86%;--y:95%" data-tip="&lt;p&gt;&lt;strong&gt;Mots-clés et images&lt;/strong&gt; : Les mots-clés, des phrases courtes ou des images synthétisent les idées de manière concise. Un dessin ou une image peut aussi venir appuyer un mot.&lt;/p&gt;&lt;p&gt;Si la carte mentale est faite à la main, on écrit en capitales.&lt;/p&gt;&lt;p&gt;&lt;em&gt;-&amp;gt; On n'utilise pas de négation mais toujours des affirmations car le cerveau ne sait pas les visualiser&lt;/em&gt;&lt;/p&gt;" aria-label="Élément 4">4</button>
+        <button class="pin" style="--x:77%;--y:5%" data-tip="&lt;p&gt;&lt;strong&gt;Connexions visuelles&lt;/strong&gt; : Les liens, les flèches et les codes de couleurs sont utilisés pour montrer les relations entre les éléments.&lt;/p&gt;&lt;p&gt;On évite en général le jaune et le fluo qui ne sont pas très visibles.&lt;/p&gt;" aria-label="Élément 5">5</button>
+      </div>
+      <div class="hot-cap" aria-live="polite"><span class="hint"><i data-lucide="mouse-pointer-click"></i>Cliquez sur les numéros pour découvrir les éléments d'une carte mentale.</span></div>
+      <a class="zoomlink" href="img/carte-mentale.webp" target="_blank" rel="noopener"><i data-lucide="zoom-in"></i>Agrandir l'image</a>
+    </div>
+    <div>
+      <p class="lead">C'est un outil visuel qui représente graphiquement des idées, des concepts ou des informations de manière hiérarchique et organisée.</p>
+      <p>Elle permet de stimuler la créativité, de faciliter la prise de notes, et d'organiser la pensée en arborescence.</p>
+      <ul class="check">
+        <li>Format paysage (respect du champ visuel)</li>
+        <li>1920 x 1080 px</li>
+      </ul>
+      <a class="bookl" href="https://www.amazon.fr/MIND-MAP-DESSINE-LINTELLIGENCE-BUZAN/dp/B01B98L0EG/" target="_blank" rel="noopener"><span class="i"><i data-lucide="book-open"></i></span>Livre</a>
+    </div>
+  </div>
+</template>
+
+<!-- Facilitateurs : sketchnote -->
+<template id="pn-sketch" data-title="Sketchnoting">
+  <div class="hotwrap land">
+    <div class="hot">
+      <div class="hot-in">
+        <img src="img/sketchnote.webp" alt="Exemple de sketchnote" width="2000" height="1499">
+        <button class="pin" style="--x:51%;--y:5%" data-tip="&lt;p&gt;&lt;strong&gt;Titre et sujet central&lt;/strong&gt; : Une affirmation ou un titre clair qui résume le sujet.&lt;/p&gt;" aria-label="Élément 1">1</button>
+        <button class="pin" style="--x:94%;--y:40%" data-tip="&lt;p&gt;&lt;strong&gt;Illustrations et icônes&lt;/strong&gt; : Des dessins simples, des icônes et des images pour visualiser les concepts.&lt;/p&gt;" aria-label="Élément 2">2</button>
+        <button class="pin" style="--x:67%;--y:50%" data-tip="&lt;p&gt;&lt;strong&gt;Flèches et connecteurs&lt;/strong&gt; : Des flèches, des lignes et des liens visuels pour montrer les relations entre les éléments.&lt;/p&gt;" aria-label="Élément 3">3</button>
+        <button class="pin" style="--x:6%;--y:54%" data-tip="&lt;p&gt;&lt;strong&gt;Des détails visuels&lt;/strong&gt; : Des ombrages, des puces, différentes typographies...&lt;/p&gt;" aria-label="Élément 4">4</button>
+        <button class="pin" style="--x:53%;--y:86%" data-tip="&lt;p&gt;&lt;strong&gt;Texte clé&lt;/strong&gt; : Des mots clés, des phrases courtes et des annotations pour expliquer les idées.&lt;/p&gt;" aria-label="Élément 5">5</button>
+        <button class="pin" style="--x:90%;--y:95%" data-tip="&lt;p&gt;&lt;strong&gt;Des conteneurs&lt;/strong&gt; : Des cadres pour une organisation visuelle des idées avec une hiérarchie claire.&lt;/p&gt;" aria-label="Élément 6">6</button>
+      </div>
+      <div class="hot-cap" aria-live="polite"><span class="hint"><i data-lucide="mouse-pointer-click"></i>Cliquez sur les numéros pour découvrir les éléments d'une sketchnote.</span></div>
+      <a class="zoomlink" href="img/sketchnote.webp" target="_blank" rel="noopener"><i data-lucide="zoom-in"></i>Agrandir l'image</a>
+    </div>
+    <div>
+      <p class="lead">C'est la transformation d'informations linéaires en représentation visuelle qui combine des dessins, des icônes/symboles, du texte et des éléments graphiques pour capturer et synthétiser des informations de manière créative et efficace.</p>
+      <p>Il favorise la compréhension, la rétention d'informations, et la communication visuelle.</p>
+      <p>Il laisse beaucoup plus de liberté mais est moins coloré.</p>
+      <a class="bookl" href="https://www.amazon.fr/Sketchnote-Time-B%C3%A9atrice-Lhuillier/dp/2812317663/" target="_blank" rel="noopener"><span class="i"><i data-lucide="book-open"></i></span>Livre</a>
+    </div>
+  </div>
+</template>
+
+<!-- Facilitateurs : le saviez-vous -->
+<template id="pn-saviez" data-title="Les Facilitateurs Visuels">
+  <p class="lead"><strong>Saviez-vous que les supports pédagogiques sous forme de facilitation visuelle permettent d'augmenter significativement la compréhension, la mémorisation et l'attention des apprenants ?</strong></p>
+  <p>En effet, ces outils simplifient la compréhension, stimulent la mémoire et établissent des liens entre les idées. Ils apportent également de la structure à l’apprentissage en mettant en lumière l’essentiel.</p>
+</template>
+
+<!-- Tests : compétences -->
+<template id="pn-competences" data-title="Les compétences">
+  <div class="flow">
+    <div class="fstep"><span class="num">1</span><div><h4>Identification des compétences clés</h4><p>Commencez par identifier les compétences clés que les apprenants doivent développer grâce à votre formation. Il peut s'agir de compétences techniques, de compétences cognitives, de compétences comportementales, etc.</p></div></div>
+    <div class="fstep"><span class="num">2</span><div><h4>Classement par pertinence</h4><p>Classez les compétences en fonction de leur pertinence par rapport aux objectifs d'apprentissage de la formation. Mettez en avant les compétences les plus cruciales.</p></div></div>
+    <div class="fstep"><span class="num">3</span><div><h4>Objectifs d'apprentissage</h4><p>Assurez-vous que chaque compétence est liée à des objectifs d'apprentissage spécifiques. Les objectifs d'apprentissage décrivent ce que les apprenants seront capables de faire après avoir suivi la formation.</p></div></div>
+    <div class="fstep"><span class="num">4</span><div><h4>Mises à jour</h4><p>Soyez prêt à mettre à jour la liste des compétences si de nouvelles compétences deviennent pertinentes ou si certaines compétences évoluent avec le temps.</p></div></div>
+    <div class="fstep"><span class="num">5</span><div><h4>Transparence</h4><p>Communiquez clairement aux apprenants les compétences qu'ils sont censés acquérir grâce à la formation. Cela aide à créer des attentes claires.</p></div></div>
+  </div>
+</template>
+
+<!-- Tests : critères de réussite -->
+<template id="pn-criteres" data-title="Les critères de réussite">
+  <div class="flow">
+    <div class="fstep"><span class="num">1</span><div><h4>Définir des objectifs d'apprentissage clairs</h4><p>Avant de créer des critères de réussite, identifiez précisément les objectifs que vous souhaitez que les apprenants atteignent. Les objectifs doivent être spécifiques, mesurables, atteignables, pertinents et temporels (SMART).</p></div></div>
+    <div class="fstep"><span class="num">2</span><div><h4>Décider des indicateurs de réussite</h4><p>Pour chaque objectif, déterminez les indicateurs ou les mesures qui permettront de déterminer si un apprenant a réussi. Par exemple, si l'objectif est d'apprendre une compétence particulière, l'indicateur pourrait être la réalisation d'une tâche ou la notation dans un quiz.</p></div></div>
+    <div class="fstep"><span class="num">3</span><div><h4>Fixer des seuils de réussite</h4><p>Établissez des seuils ou des critères spécifiques qui indiquent quand un apprenant a réussi un objectif. Ces seuils peuvent être exprimés en pourcentage, en note minimale, en nombre d'erreurs autorisées, etc.</p></div></div>
+    <div class="fstep"><span class="num">4</span><div><h4>Transparence</h4><p>Communiquez clairement aux apprenants les critères de réussite dès le début de la formation. Cela leur permet de comprendre ce qui est attendu d'eux et de se préparer en conséquence.</p></div></div>
+    <div class="fstep"><span class="num">5</span><div><h4>Adaptation</h4><p>Soyez prêt à ajuster les critères de réussite si des changements dans la formation ou dans les objectifs se révèlent nécessaires au fil du temps.</p></div></div>
+  </div>
+</template>
+
+<!-- Tests : évaluations, tests, quiz -->
+<template id="pn-evaluations" data-title="Les évaluations, les tests et les quiz">
+  <p class="lead">La fréquence des quiz dans une formation en ligne peut être planifiée de manière stratégique pour améliorer l'apprentissage.</p>
+  <p>En plus des évaluations de début et de fin de formation, l'ajout de quiz entre les modules renforce la compréhension tout en favorisant l'engagement des apprenants. Un questionnaire effectué 3 mois après la formation permet d'évaluer la rétention à long terme.</p>
+  <p>Cette approche est considérée comme une stratégie progressive d'amélioration de la compréhension et de l'engagement tout au long de la formation.</p>
+  <ul class="acc big" style="margin-top:22px">
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="layers"></i></span>Différents types d’évaluations<span class="chev"><i data-lucide="plus"></i></span></button>
+      <div class="acc-b rich"><ul>
+        <li><strong>Prédictive ou auto-diagnostic (en amont de la formation) :</strong> l’apprenant a-t-il les prérequis nécessaires pour suivre cette formation ? Cela permet d’évaluer les connaissances ou compétences préexistantes et donc de prédire le niveau pour adapter et personnaliser les contenus s’il existe plusieurs parcours de formations.</li>
+        <li><strong>Formative</strong> : elle se déroule tout au long de la formation, avec pour objectif principal de suivre la progression des apprenants, de les aider à s'améliorer, à renforcer leurs compétences et à assimiler de nouvelles informations. Ils peuvent prendre plusieurs formes (Quiz, QCM, devoirs), notamment :
+          <ul><li><strong>Déduction :</strong> Les apprenants doivent tirer des conclusions à partir d'informations fournies.</li><li><strong>Induction :</strong> Les apprenants doivent généraliser des concepts à partir d'exemples spécifiques.</li><li><strong>Analogie :</strong> Les apprenants doivent établir des liens entre des concepts similaires.</li></ul></li>
+        <li><strong>Sommative, évaluative et Certificative</strong> : pour mesurer le niveau de compétence ou de connaissance que les apprenants ont atteint à la fin d'une formation. Elle est utilisée pour attribuer des notes, des certifications ou des diplômes et déterminer si les apprenants ont atteint les objectifs d'apprentissage.</li>
+      </ul></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="circle-help"></i></span>Différents types de Quiz<span class="chev"><i data-lucide="plus"></i></span></button>
+      <div class="acc-b rich"><ol>
+        <li><strong>QCM ("Questions à Choix Multiples")</strong> : Les apprenants doivent choisir la réponse correcte parmi plusieurs options proposées. C'est un format courant pour évaluer la compréhension des concepts.</li>
+        <li><strong>QRL (Questions à Réponses Libres)</strong> : cela demande aux apprenants de fournir des réponses complètes sans options prédéfinies. Elles sont souvent utilisées pour évaluer la capacité à expliquer des concepts ou résoudre des problèmes.</li>
+        <li><strong>Textes à Trous :</strong> ce sont des questions où une partie du texte est manquante, et les apprenants doivent remplir les blancs avec les informations appropriées.</li>
+        <li><strong>Vrai/Faux :</strong> il s’agit de déterminer si une déclaration donnée est vraie ou fausse. C'est un format simple pour évaluer la connaissance des faits.</li>
+        <li><strong>Appariement :</strong> cela consiste à faire correspondre des éléments de deux colonnes. Les apprenants doivent associer correctement les éléments pour répondre correctement à la question.</li>
+      </ol></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">1</span>Conseils pour créer un quiz (PARTIE 1)<span class="chev"><i data-lucide="plus"></i></span></button>
+      <div class="acc-b rich"><ul>
+        <li><strong>Aligné avec les objectifs d'apprentissage et les critères de réussite</strong> : Assurez-vous que les quiz soient alignés avec les objectifs d'apprentissage et les critères de réussite. Les questions de l'évaluation devraient refléter les compétences que vous attendez des apprenants.</li>
+        <li><strong>Équilibre de difficulté</strong> : Assurez-vous que le niveau de difficulté des questions est approprié pour le public cible. Évitez les questions trop faciles ou trop difficiles pour maintenir l'engagement des apprenants.</li>
+        <li><strong>Variété de formats</strong> : Variez les types de questions, comme les QCM, les questions à réponses libres, les textes à trous, les questions Vrai/Faux, et les questions d'appariement. Cela rendra le quiz plus intéressant et stimulant.</li>
+        <li><strong>Clarté des consignes</strong> : Rédigez des consignes claires et concises pour chaque question. Assurez-vous que les apprenants comprennent ce qui est attendu d'eux.</li>
+        <li><strong>Répartition équilibrée</strong> : Répartissez les questions de manière équilibrée sur l'ensemble du contenu de formation. Évitez de concentrer trop de questions sur une seule section.</li>
+      </ul></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">2</span>Conseils pour créer un quiz (PARTIE 2)<span class="chev"><i data-lucide="plus"></i></span></button>
+      <div class="acc-b rich"><ul>
+        <li><strong>Objectifs d'apprentissage</strong> : Assurez-vous que chaque question est alignée sur un objectif d'apprentissage spécifique. Le quiz doit évaluer la compréhension des concepts clés.</li>
+        <li><strong>Variété de niveaux de compétence</strong> : Intégrez des questions qui évaluent différents niveaux de compétence, de la mémorisation à la synthèse et à l'application des connaissances.</li>
+        <li><strong>Feedback constructif</strong> : Fournissez des retours d'information utiles après chaque question pour aider les apprenants à comprendre leurs erreurs et à s'améliorer.</li>
+        <li><strong>Chronométrage</strong> : Si le quiz est limité dans le temps, indiquez clairement la durée allouée et assurez-vous qu'elle est suffisante pour répondre à toutes les questions.</li>
+        <li><strong>Mixte de question</strong> : Équilibrez les questions de base avec des questions plus complexes pour évaluer une gamme de compétences.</li>
+        <li><strong>Testez le quiz</strong> : Effectuez des tests pour vous assurer que le quiz fonctionne correctement, que les questions sont sans ambiguïté et que les réponses sont correctes.</li>
+      </ul></div></li>
+  </ul>
+</template>
+
+<!-- Gamification : définition -->
+<template id="pn-gamif-def" data-title="C'est quoi la gamification (ou ludification) ?">
+  <p class="lead">C'est une méthode qui consiste à répéter une information ou un concept de façon ludique pour atteindre un objectif spécifique.</p>
+  <p>Elle entre dans le champ de la neuropédagogie et est recommandée par l'ingénierie pédagogique.</p>
+  <div class="key"><i data-lucide="lightbulb"></i><p>Cela ne veut pas dire de créer une formation entièrement ludique et gamifiée ni de maîtriser la 3D mais de mettre en place quelques mécanismes à certains moments stratégiques de la formation.</p></div>
+  <p class="subh">Pour gamifier sa formation on utilise des "mécanismes ludiques"</p>
+  <div class="mecas">
+    <span>Jeux</span><span>Quiz</span><span>Système de points</span><span>Badges de classement</span><span>Barres de progression</span><span>Débloquer des tuto ou modules secrets</span><span>Récompenses ou cadeaux</span><span>Devinettes</span><span>Activités interactives</span><span>Scénarios interactifs</span><span>Défis et missions</span><span>Collaborations sociales</span>
+  </div>
+</template>
+
+<!-- Gamification : avantages -->
+<template id="pn-gamif-avantages" data-title="Pourquoi utiliser la gamification ?">
+  <p class="lead">Elle permet un <strong>passage à l'action</strong> des apprenants et donc de <strong>susciter leur intérêt</strong> et de les <strong>engager</strong> davantage dans la formation et les apprentissages. Mais aussi de <strong>mieux comprendre et mémoriser</strong> les concepts parfois plus difficiles.</p>
+  <p>Cette méthode permettra aussi de <strong>récompenser</strong> vos apprenants et de vous <strong>différencier de la concurrence.</strong></p>
+</template>
+
+<!-- Gamification : mise en place -->
+<template id="pn-gamif-mise" data-title="Comment gamifier sa formation en ligne ?">
+  <ul class="acc" style="margin-top:0">
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">1</span>Définissez des objectifs clairs<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Avant de commencer à gamifier votre formation, identifiez les objectifs pédagogiques que vous souhaitez atteindre. Quelles compétences ou connaissances les apprenants doivent-ils acquérir ? La gamification doit être alignée sur ces objectifs.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">2</span>Connaissez votre public cible<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Comprenez le profil de vos apprenants, leurs besoins, leurs préférences et leur niveau de familiarité avec la gamification. Cela vous aidera à concevoir des éléments ludiques adaptés à votre public.</p></div></li>
+    <li class="acc-i"><div class="acc-h"><span class="n">3</span>Repérer les points de blocages et les problèmes/moments de désengagement</div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">4</span>Choisissez les mécanismes ludiques appropriés et identifier les leviers d'engagement les plus pertinents (ne pas hésiter à échanger directement avec vos apprenants)<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Sélectionnez les éléments de gamification qui correspondent le mieux à votre contenu et à votre public.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">5</span>Intégrez la progression<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Créez une structure de progression claire pour la formation, en montrant aux apprenants où ils en sont dans leur parcours. Utilisez des indicateurs visuels pour rendre la progression transparente.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">6</span>Offrez des récompenses motivantes<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Les récompenses, comme des badges, des points, des médailles ou des certificats virtuels, doivent être attrayantes pour les apprenants et liées à leurs réalisations.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">7</span>Encouragez la compétition saine<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Si cela convient à votre public, utilisez des classements pour stimuler la compétition. Assurez-vous que les classements sont accessibles à tous, de manière à ne pas décourager les apprenants moins performants.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">8</span>Fournissez une rétroaction constructive<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Donnez aux apprenants des commentaires sur leurs performances de manière constructive. Indiquez ce qui a été bien fait et suggérez des améliorations.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">9</span>Soyez créatif et engageant<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Créez une histoire ou un contexte immersif qui capte l'attention des apprenants. L'élément narratif peut rendre l'apprentissage plus intéressant.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">10</span>Testez et ajustez<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Avant de déployer la formation, testez-la avec un groupe pilote pour recueillir des retours d'expérience. En fonction des commentaires, apportez des ajustements pour améliorer la gamification.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">11</span>Évaluez les résultats<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Mesurez l'efficacité de la gamification en surveillant les performances des apprenants, leur taux de participation et leur rétention des informations. Utilisez ces données pour apporter des améliorations continues.</p></div></li>
+  </ul>
+</template>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+(function(){
+  var $=function(s,c){return (c||document).querySelector(s)}, $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+  var screens=$$('.screen'), N=screens.length, cur=0;
+  var stage=$('#stage'), side=$('#side'), scrim=$('#scrim'), menuBtn=$('#menuBtn');
+  var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  var KEY='dq-supports-';
+  var seen={}; try{seen=JSON.parse(store.get(KEY+'seen')||'{}')||{}}catch(e){seen={}}
+
+  // Animation en cascade
+  screens.forEach(function(s){$$('.rv',s).forEach(function(el,i){el.style.setProperty('--i',i)})});
+
+  // Sommaire généré à partir des écrans
+  var chaps=[], byName={};
+  screens.forEach(function(s,i){
+    var c=s.dataset.chap;
+    if(!byName[c]){byName[c]={name:c,icon:s.dataset.icon||'circle',idx:[]};chaps.push(byName[c])}
+    byName[c].idx.push(i);
+  });
+  var nav=$('#nav');
+  chaps.forEach(function(c){
+    var li=document.createElement('li');li.className='chap';
+    var b=document.createElement('button');
+    b.innerHTML='<span class="ic"><i data-lucide="'+c.icon+'"></i></span><span>'+c.name+'</span><i class="ok" data-lucide="circle-check"></i>';
+    b.addEventListener('click',function(){go(c.idx[0]);closeMenu()});
+    li.appendChild(b);
+    if(c.idx.length>1){
+      var ol=document.createElement('ol');ol.className='sub';
+      c.idx.forEach(function(i){
+        var sb=document.createElement('button');sb.textContent=screens[i].dataset.short;sb.dataset.i=i;
+        sb.addEventListener('click',function(){go(i);closeMenu()});
+        var sl=document.createElement('li');sl.appendChild(sb);ol.appendChild(sl);
+      });
+      li.appendChild(ol);
+    }
+    c.li=li;nav.appendChild(li);
+  });
+
+  // Pastilles 1 à 8 sur les pages de types
+  var typeIdx=screens.map(function(s,i){return s.dataset.type?i:-1}).filter(function(i){return i>=0});
+  typeIdx.forEach(function(i){
+    var wrap=document.createElement('div');wrap.className='steps';wrap.setAttribute('aria-label','Étapes du brainstorming');
+    typeIdx.forEach(function(j,k){
+      var b=document.createElement('button');b.textContent=k+1;b.setAttribute('aria-label',screens[j].dataset.short);b.title=screens[j].dataset.short;
+      if(j===i){b.className='on';b.setAttribute('aria-current','true')}
+      b.addEventListener('click',function(){go(j)});wrap.appendChild(b);
+    });
+    var host=$('.split>div',screens[i])||screens[i];host.insertBefore(wrap,host.firstChild);
+  });
+
+  function go(i,noScroll){
+    i=Math.max(0,Math.min(N-1,i));
+    screens[cur].classList.remove('on');
+    cur=i;var s=screens[cur];
+    // relance des animations
+    void s.offsetWidth; s.classList.add('on');
+    if(!noScroll){stage.style.scrollBehavior='auto';stage.scrollTop=0;stage.style.scrollBehavior=''}
+    stage.classList.toggle('cover-on',s.classList.contains('cover'));
+    seen[cur]=1;store.set(KEY+'seen',JSON.stringify(seen));store.set(KEY+'pos',cur);
+    var pc=Math.round(cur/(N-1)*100);
+    $('#barSide').style.width=pc+'%';$('#barTop').style.width=pc+'%';$('#pcSide').textContent=pc+' %';
+    $('#count').textContent=(cur+1)+' / '+N;$('#tbCount').textContent=(cur+1)+' / '+N;
+    $('#tbTitle').textContent=s.dataset.short===s.dataset.chap?s.dataset.chap:s.dataset.chap+' · '+s.dataset.short;
+    $('#prev').disabled=cur===0;
+    $('#nextLbl').textContent=cur===N-1?'Accueil':'Suivant';
+    chaps.forEach(function(c){
+      var on=c.idx.indexOf(cur)>=0;c.li.classList.toggle('on',on);
+      c.li.classList.toggle('done',c.idx.every(function(k){return seen[k]}));
+    });
+    $$('.sub button').forEach(function(b){var k=+b.dataset.i;b.classList.toggle('on',k===cur);b.classList.toggle('seen',!!seen[k]);if(k===cur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  }
+  function next(){go(cur===N-1?0:cur+1)}
+  function prev(){go(cur-1)}
+  $('#next').addEventListener('click',next);
+  $('#prev').addEventListener('click',prev);
+  $$('[data-go="next"]').forEach(function(b){b.addEventListener('click',next)});
+  $$('[data-goto]').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.dataset.goto);go(screens.indexOf(t))})});
+
+  // Menu mobile
+  function openMenu(){side.classList.add('open');scrim.classList.add('open');menuBtn.setAttribute('aria-expanded','true')}
+  function closeMenu(){side.classList.remove('open');scrim.classList.remove('open');menuBtn.setAttribute('aria-expanded','false')}
+  menuBtn.addEventListener('click',openMenu);scrim.addEventListener('click',closeMenu);
+
+  // Fenêtres
+  var ov=$('#ov'),body=$('#sheetBody'),title=$('#sheetTitle'),lastFocus=null;
+  function openPanel(id,from){
+    var t=document.getElementById(id);if(!t)return;
+    title.textContent=t.dataset.title||'';body.innerHTML='';body.appendChild(t.content.cloneNode(true));
+    if(window.lucide)lucide.createIcons({attrs:{'aria-hidden':'true'}});
+    body.scrollTop=0;lastFocus=from||document.activeElement;
+    ov.classList.add('open');ov.setAttribute('aria-hidden','false');
+    setTimeout(function(){$('#sheetX').focus()},60);
+  }
+  function closePanel(){
+    if(!ov.classList.contains('open'))return;
+    ov.classList.remove('open');ov.setAttribute('aria-hidden','true');
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  $$('[data-panel]').forEach(function(b){b.addEventListener('click',function(){openPanel(b.dataset.panel,b)})});
+  $('#sheetX').addEventListener('click',closePanel);$('#sheetOk').addEventListener('click',closePanel);
+  ov.addEventListener('click',function(e){if(e.target===ov)closePanel()});
+  ov.addEventListener('keydown',function(e){
+    if(e.key!=='Tab')return;
+    var f=$$('button,a[href],[tabindex]:not([tabindex="-1"])',$('.sheet',ov));if(!f.length)return;
+    var a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  });
+
+  // Clavier
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){if(ov.classList.contains('open'))closePanel();else closeMenu();return}
+    if(ov.classList.contains('open')||side.classList.contains('open'))return;
+    if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;
+    if(e.key==='ArrowRight'){next()}else if(e.key==='ArrowLeft'){prev()}
+  });
+
+  // Glisser sur téléphone
+  var sx=0,sy=0,st=0;
+  stage.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+  stage.addEventListener('touchend',function(e){
+    var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Date.now()-st<700&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){dx<0?next():prev()}
+  },{passive:true});
+
+  // Départ : #N dans l'adresse, sinon reprise où on s'était arrêté
+  var h=parseInt((location.hash||'').slice(1),10), start=0;
+  if(h>=1&&h<=N)start=h-1;else{var p=parseInt(store.get(KEY+'pos'),10);if(p>0&&p<N)start=p}
+  screens[0].classList.add('on');go(start,true);
+  window.addEventListener('hashchange',function(){var k=parseInt(location.hash.slice(1),10);if(k>=1&&k<=N&&k-1!==cur)go(k-1)});
+  try{var qp=new URLSearchParams(location.search).get('fenetre');if(qp)setTimeout(function(){openPanel(qp)},50)}catch(e){}
+
+  // Bulles d'info en accordéon, et points cliquables sur les images
+  document.addEventListener('click',function(e){
+    var h=e.target.closest&&e.target.closest('button.acc-h');
+    if(h){var it=h.parentNode,o=!it.classList.contains('open');it.classList.toggle('open',o);h.setAttribute('aria-expanded',o?'true':'false');return}
+    var p=e.target.closest&&e.target.closest('.pin');
+    if(p){
+      var hot=p.closest('.hot');hot.classList.add('used');
+      $$('.pin',hot).forEach(function(x){x.classList.toggle('on',x===p);x.setAttribute('aria-pressed',x===p?'true':'false')});
+      $('.hot-cap',hot).innerHTML=p.getAttribute('data-tip');
+    }
+  });
+
+  if(window.lucide)lucide.createIcons({attrs:{'aria-hidden':'true'}});
+})();
+</script>
+</body>
+</html>
