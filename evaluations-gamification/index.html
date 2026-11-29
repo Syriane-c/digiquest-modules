@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Évaluations et Gamification | DigiQuest</title>
+<meta name="description" content="Tests, évaluations, quiz et questionnaires, puis gamification de votre formation">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --t9:#2f4f4d;--t8:#3e6664;--t7:#5f8786;--t6:#4a8d86;--t3:#a9c7c4;--mint:#ceecea;--mist:#dce4e4;--mist1:#eef2f2;
+  --paper:#f5f8f8;--ink:#0d1414;--body:#2c3938;--muted:#5b6866;--line:#dde5e4;--sun:#f2c038;--sun1:#fdf3d4;--rose:#b7a6b0;--rose1:#f3eef1;
+  --r:18px;--shadow:0 1px 2px rgba(13,20,20,.05),0 8px 28px rgba(47,79,77,.09);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:'Montserrat',system-ui,sans-serif;font-size:16.5px;line-height:1.65;color:var(--body);background:var(--paper);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+strong,b{font-weight:700;color:var(--ink)}
+em{font-family:'DM Serif Display',Georgia,serif;font-style:normal;font-weight:400;color:var(--t7)}
+svg.lucide{width:1em;height:1em;stroke-width:1.9;flex:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:8px}
+
+/* ---------- Structure ---------- */
+.app{display:grid;grid-template-columns:288px minmax(0,1fr);height:100vh;height:100dvh}
+.side{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side-top{padding:22px 22px 18px;border-bottom:1px solid var(--line)}
+.logo{display:block;width:170px;height:auto}
+.mod{margin-top:14px;font-size:12.5px;font-weight:700;letter-spacing:.4px;color:var(--muted);line-height:1.45}
+.prog{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--t8)}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--mist1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--t7),var(--t6));border-radius:inherit;transition:width .45s ease}
+.nav{flex:1;overflow-y:auto;padding:14px 12px 24px}
+.nav ol{list-style:none;padding:0}
+.chap>button,.sub button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:12px;transition:background .2s,color .2s}
+.chap>button{padding:11px 12px;font-weight:700;font-size:14.5px;color:var(--ink)}
+.chap>button .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--mist1);color:var(--t8);font-size:16px;flex:none;transition:background .2s,color .2s}
+.chap>button:hover{background:var(--mist1)}
+.chap.on>button{background:var(--mist)}
+.chap.on>button .ic{background:var(--t7);color:#fff}
+.chap .ok{margin-left:auto;color:var(--t7);font-size:15px;opacity:0;transition:opacity .2s}
+.chap.done .ok{opacity:1}
+.sub{list-style:none;padding:2px 0 8px 28px;margin-left:16px;border-left:2px solid var(--mist1);display:none}
+.chap.on .sub,.chap.open .sub{display:block}
+.sub button{padding:7px 10px;font-size:13.5px;font-weight:500;color:var(--muted)}
+.sub button::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--line);flex:none;transition:background .2s}
+.sub button.seen::before{background:var(--t3)}
+.sub button:hover{color:var(--ink);background:var(--mist1)}
+.sub button.on{color:var(--ink);font-weight:700}
+.sub button.on::before{background:var(--t7);box-shadow:0 0 0 4px var(--mint)}
+
+.scrim{display:none}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100vh;height:100dvh}
+.topbar{display:none}
+.stage{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scroll-behavior:smooth;background:var(--paper)}
+.stage.cover-on{background:var(--t8)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 28px;background:#fff;border-top:1px solid var(--line)}
+.foot .count{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.3px}
+.nbtn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:99px;font-weight:800;font-size:13.5px;letter-spacing:.7px;text-transform:uppercase;transition:background .2s,color .2s,transform .2s,opacity .2s}
+.nbtn.prev{color:var(--t8);background:var(--mist1)}
+.nbtn.prev:hover{background:var(--mist)}
+.nbtn.next{background:var(--t7);color:#fff}
+.nbtn.next:hover{background:var(--t9);transform:translateX(2px)}
+.nbtn[disabled]{opacity:0;pointer-events:none}
+.nbtn svg{font-size:17px}
+
+/* ---------- Écrans ---------- */
+.screen{display:none;max-width:1080px;margin:0 auto;padding:52px 56px 56px}
+.screen.on{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+.screen>*{flex:none}
+.rv{opacity:0}
+.screen.on .rv{animation:up .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800;letter-spacing:2.6px;text-transform:uppercase;color:var(--t7);margin-bottom:14px}
+.eyebrow::before{content:'';width:26px;height:2px;background:currentColor}
+h2.t{font-size:clamp(28px,3.4vw,40px);font-weight:800;color:var(--ink);letter-spacing:-.8px;line-height:1.12}
+h2.t .en{display:table;margin:14px 0 0;font-size:.4em;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--t8);background:var(--mint);padding:6px 12px;border-radius:99px}
+.lead{font-size:19px;line-height:1.6;font-weight:500;color:var(--ink);margin-top:22px}
+.txt p{margin-top:16px}
+.txt p.lead{margin-top:22px}
+.split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:48px;align-items:center;margin-top:8px}
+.split.even{grid-template-columns:1fr 1fr}
+.visual{position:relative}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:26px}
+
+/* Boutons d'ouverture */
+.more{display:inline-flex;align-items:center;gap:12px;margin-top:28px;padding:14px 22px 14px 14px;border-radius:99px;background:#fff;box-shadow:var(--shadow);font-weight:700;font-size:15px;color:var(--ink);text-align:left;transition:transform .2s,box-shadow .2s}
+.more .pl{width:34px;height:34px;border-radius:50%;background:var(--t7);color:#fff;display:grid;place-items:center;font-size:17px;flex:none;transition:transform .3s}
+.more:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 14px 34px rgba(47,79,77,.16)}
+.more:hover .pl{transform:rotate(90deg)}
+.more.sun .pl{background:var(--sun);color:var(--ink)}
+.mores{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.mores .more{margin-top:0}
+
+/* Couverture */
+.screen.cover{max-width:none;min-height:100%;display:none;align-items:center;justify-content:center;padding:48px 40px}
+.screen.cover.on{display:flex}
+.cv{position:relative;width:100%;max-width:1040px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;background:#fff;border-radius:28px;box-shadow:0 30px 80px rgba(10,30,30,.35);overflow:hidden}
+.cv-txt{padding:56px 48px 56px 56px}
+.cv h1{font-size:clamp(32px,4.2vw,50px);font-weight:800;color:var(--ink);line-height:1.08;letter-spacing:-1.2px}
+.cv h1 em{display:block;font-size:1.04em;letter-spacing:0;color:var(--t7)}
+.cv .logo{width:150px;margin-top:28px}
+.cv-sub{margin-top:18px;font-size:17px;font-weight:500;color:var(--muted);max-width:420px}
+.go{display:inline-flex;align-items:center;gap:12px;margin-top:32px;padding:17px 30px;border-radius:99px;background:var(--t7);color:#fff;font-weight:800;font-size:15px;letter-spacing:1px;text-transform:uppercase;box-shadow:0 10px 26px rgba(95,135,134,.45);transition:background .2s,transform .2s}
+.go:hover{background:var(--t9);transform:translateY(-2px)}
+.cv-art{align-self:stretch;background:var(--mist);position:relative;min-height:420px;display:grid;place-items:center;overflow:hidden}
+.cv-art::before{content:'';position:absolute;width:420px;height:420px;border-radius:50%;background:var(--mint);right:-90px;top:-80px;opacity:.8}
+.cv-art svg.ill{position:relative;width:86%;max-width:400px;height:auto}
+.float{animation:fl 5s ease-in-out infinite}
+.float.d2{animation-delay:-2.5s}
+@keyframes fl{50%{transform:translateY(-8px)}}
+
+/* Introduction : trio */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+.trio .card{padding:20px;display:flex;flex-direction:column;gap:12px}
+.trio .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--mint);color:var(--t9);font-size:21px}
+.trio p{font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.35}
+.trio p::first-letter{text-transform:uppercase}
+
+/* Encadré info */
+.note{margin-top:28px;display:flex;gap:16px;align-items:flex-start;background:var(--sun1);border-radius:var(--r);padding:20px 22px;font-size:15.5px}
+.note .tag{flex:none;font-weight:800;font-size:12px;letter-spacing:1px;background:var(--sun);color:var(--ink);border-radius:99px;padding:5px 11px;margin-top:2px}
+
+/* Grille des 8 types */
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.type{position:relative;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px 18px 18px;text-align:left;display:flex;flex-direction:column;gap:12px;transition:transform .2s,box-shadow .2s;min-height:150px}
+.type:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 16px 36px rgba(47,79,77,.17)}
+.type .n{position:absolute;top:16px;right:18px;font-family:'DM Serif Display',Georgia,serif;font-size:26px;color:var(--mist);line-height:1}
+.type .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--mist1);color:var(--t8);font-size:20px;transition:background .2s,color .2s}
+.type:hover .ic{background:var(--t7);color:#fff}
+.type b{display:block;font-size:15px;line-height:1.3}
+.type small{display:block;font-size:12px;font-weight:700;color:var(--t7);letter-spacing:.3px;margin-top:3px}
+.type .go2{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.vs{grid-column:span 2;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:0;background:#fff;border-radius:var(--r);box-shadow:var(--shadow)}
+.vs .type{box-shadow:none;background:transparent}
+.vs .type:hover{box-shadow:none;transform:none;background:var(--mist1)}
+.vs .vsx{align-self:center;font-family:'DM Serif Display',Georgia,serif;font-size:22px;color:var(--t7);background:var(--mint);width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+
+/* Pastille d'étape (types) */
+.steps{display:flex;gap:6px;margin:0 0 26px;flex-wrap:wrap}
+.steps button{width:30px;height:30px;border-radius:50%;font-size:12.5px;font-weight:800;color:var(--muted);background:#fff;box-shadow:0 0 0 1px var(--line) inset;transition:background .2s,color .2s}
+.steps button:hover{background:var(--mist1)}
+.steps button.on{background:var(--t7);color:#fff;box-shadow:none}
+
+/* Jauges soft / hard */
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.gauge{border-radius:14px;padding:16px 8px 12px;transition:background .3s,opacity .3s}
+.gauge svg{width:100%;max-width:150px;height:auto;overflow:visible}
+.gauge .bg{fill:none;stroke:var(--mist1);stroke-width:12;stroke-linecap:round}
+.gauge .fg{fill:none;stroke:var(--t3);stroke-width:12;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.screen.on .gauge .fg{animation:gfill 1.2s .3s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes gfill{to{stroke-dashoffset:calc(100 - var(--v))}}
+.gauge .pc{font-size:26px;font-weight:800;color:var(--muted);line-height:1;margin-top:-30px}
+.gauge .lb{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:12px;letter-spacing:.3px}
+.gauge.on{background:var(--mist1)}
+.gauge.on .fg{stroke:var(--t7)}
+.gauge.on .pc{color:var(--ink)}
+.gauge.on .lb{color:var(--t8)}
+.gauge:not(.on){opacity:.6}
+.vlabel{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--t7);margin-bottom:18px}
+
+/* Barres (progressif) */
+.unlock{display:flex;flex-direction:column;gap:14px}
+.unlock .row{display:flex;align-items:center;gap:12px}
+.unlock .lk{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--mist1);color:var(--muted);font-size:16px;flex:none}
+.unlock .row.full .lk{background:var(--t7);color:#fff}
+.unlock .tr{flex:1;height:12px;border-radius:99px;background:var(--mist1);overflow:hidden}
+.unlock .tr i{display:block;height:100%;width:0;border-radius:inherit;background:var(--t3)}
+.unlock .row.full .tr i{background:var(--t7)}
+.screen.on .unlock .tr i{animation:wgrow 1.1s cubic-bezier(.3,.7,.2,1) forwards;animation-delay:calc(.3s + var(--d,0)*.15s)}
+@keyframes wgrow{to{width:var(--v)}}
+
+/* Saisons */
+.seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.season{border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;gap:10px;font-weight:700;color:var(--ink);font-size:15px;line-height:1.3}
+.season .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fff;font-size:19px}
+.season:nth-child(1){background:var(--mint)}.season:nth-child(1) .ic{color:var(--t8)}
+.season:nth-child(2){background:var(--rose1)}.season:nth-child(2) .ic{color:#7d6672}
+.season:nth-child(3){background:#e7ecec}.season:nth-child(3) .ic{color:var(--ink)}
+.season:nth-child(4){background:var(--sun1)}.season:nth-child(4) .ic{color:#9a7310}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.duo .card{padding:22px}
+.duo .k{display:inline-block;font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--t8);background:var(--mint);border-radius:99px;padding:5px 11px;margin-bottom:12px}
+.duo .card:nth-child(2) .k{background:var(--sun1);color:#8a6510}
+
+/* Live */
+.live{border-radius:var(--r);overflow:hidden;background:var(--ink);color:#fff;box-shadow:var(--shadow)}
+.live-scr{aspect-ratio:16/10;position:relative;background:linear-gradient(135deg,#2f4f4d,#5f8786);display:grid;place-items:center}
+.live-dot{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:7px;background:#d11f26;font-size:11px;font-weight:800;letter-spacing:1px;padding:5px 10px;border-radius:99px}
+.live-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.live-scr .who{width:84px;height:84px;border-radius:50%;background:var(--mint);display:grid;place-items:center;color:var(--t9);font-size:38px}
+.bub{position:absolute;background:#fff;color:var(--ink);font-size:12px;font-weight:700;padding:8px 12px;border-radius:14px 14px 14px 4px;box-shadow:0 6px 16px rgba(0,0,0,.18);display:flex;gap:4px}
+.bub i{width:6px;height:6px;border-radius:50%;background:var(--t7);display:block;animation:dots 1.2s infinite}
+.bub i:nth-child(2){animation-delay:.2s}.bub i:nth-child(3){animation-delay:.4s}
+@keyframes dots{50%{transform:translateY(-3px);opacity:.4}}
+.bub.b1{right:16px;top:22%}.bub.b2{left:18px;bottom:16%;border-radius:14px 14px 4px 14px}
+.live-bar{display:flex;gap:8px;padding:12px 14px}
+.live-bar span{height:8px;border-radius:99px;background:rgba(255,255,255,.18)}
+
+/* Evergreen */
+.chart{display:flex;align-items:flex-end;gap:12px;height:190px;padding:10px 4px 0;border-bottom:2px solid var(--mist)}
+.chart i{flex:1;height:0;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--t6),var(--t7))}
+.chart i:nth-child(-n+3){background:linear-gradient(180deg,var(--t3),#bcd4d2)}
+.screen.on .chart i{animation:hgrow 1s cubic-bezier(.3,.7,.2,1) forwards;animation-delay:calc(.3s + var(--d)*.12s)}
+@keyframes hgrow{to{height:var(--v)}}
+.inf{display:flex;align-items:center;gap:12px;margin-top:18px;font-weight:700;color:var(--t8);font-size:14px}
+.inf .ic{width:40px;height:40px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:22px}
+
+/* Partenaires */
+.bundle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bundle span{aspect-ratio:3/4;border-radius:12px;display:grid;place-items:center;font-size:26px;color:#fff}
+.bundle span:nth-child(1){background:var(--t7)}.bundle span:nth-child(2){background:var(--rose)}.bundle span:nth-child(3){background:var(--sun);color:var(--ink)}
+.screen.on .bundle span{animation:pop .6s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(.3s + var(--d)*.12s)}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.bundle-lab{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;font-family:'DM Serif Display',Georgia,serif;font-size:26px;color:var(--ink)}
+.bundle-lab svg{color:var(--t7)}
+
+/* Publicités */
+.kpis{display:grid;gap:10px}
+.kpi{display:flex;align-items:center;gap:14px;background:var(--mist1);border-radius:14px;padding:14px 16px;font-weight:700;color:var(--ink)}
+.kpi .ic{width:38px;height:38px;border-radius:11px;background:#fff;display:grid;place-items:center;color:var(--t8);font-size:18px}
+.kpi .tr{margin-left:auto;width:70px;height:8px;border-radius:99px;background:#fff;overflow:hidden}
+.kpi .tr i{display:block;height:100%;width:0;background:var(--t7);border-radius:inherit}
+.screen.on .kpi .tr i{animation:wgrow 1s cubic-bezier(.3,.7,.2,1) forwards;animation-delay:calc(.4s + var(--d)*.15s)}
+.partner{margin-top:26px;display:flex;gap:16px;align-items:center;background:var(--ink);color:#d7e2e1;border-radius:var(--r);padding:20px 22px}
+.partner .ic{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.1);display:grid;place-items:center;color:var(--mint);font-size:22px;flex:none}
+.partner strong{color:#fff}
+
+/* Communauté */
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.tip{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:16px 16px 16px 14px;text-align:left;transition:transform .2s,box-shadow .2s;font-size:15px;line-height:1.4}
+.tip:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 14px 32px rgba(47,79,77,.16)}
+.tip .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--mist1);color:var(--t8);font-size:19px;flex:none;transition:background .2s,color .2s}
+.tip:hover .ic{background:var(--t7);color:#fff}
+.tip .ar{margin-left:auto;color:var(--t7);font-size:18px;flex:none}
+.tip.wide{grid-column:1/-1;background:var(--t8);color:#e6efee}
+.tip.wide strong{color:#fff}
+.tip.wide .ic{background:rgba(255,255,255,.14);color:#fff}
+.tip.wide .ar{color:var(--mint)}
+.tip.wide small{display:block;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mint);margin-bottom:3px}
+.sec-t{margin-top:40px;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--t7);display:flex;align-items:center;gap:10px}
+.sec-t::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* Tunnel */
+.funnel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.funnel div{height:46px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;border-radius:10px;width:var(--w);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%);text-align:center;padding:0 18px;line-height:1.2}
+.funnel div:nth-child(1){background:#a9c7c4;color:var(--ink)}
+.funnel div:nth-child(2){background:#86afab;color:var(--ink)}
+.funnel div:nth-child(3){background:var(--t7)}
+.funnel div:nth-child(4){background:var(--t8)}
+.funnel div:nth-child(5){background:var(--t9);clip-path:none;border-radius:10px}
+.screen.on .funnel div{animation:up .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.3s + var(--d)*.1s)}
+.quote{margin-top:30px;position:relative;padding:24px 26px 24px 64px;background:var(--mint);border-radius:var(--r);font-family:'DM Serif Display',Georgia,serif;font-size:23px;line-height:1.3;color:var(--t9)}
+.quote::before{content:'\201C';position:absolute;left:20px;top:8px;font-size:66px;line-height:1;color:var(--t7);font-family:Georgia,serif}
+.build{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.bcard{position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:26px 22px 22px;text-align:left;display:flex;flex-direction:column;gap:14px;min-height:230px;transition:transform .2s,box-shadow .2s;overflow:hidden}
+.bcard::after{content:'';position:absolute;right:-40px;bottom:-40px;width:130px;height:130px;border-radius:50%;background:var(--mist1);transition:transform .35s}
+.bcard:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 18px 40px rgba(47,79,77,.18)}
+.bcard:hover::after{transform:scale(1.25)}
+.bcard .n{font-family:'DM Serif Display',Georgia,serif;font-size:42px;line-height:1;color:var(--t7)}
+.bcard b{font-size:18px;line-height:1.3;position:relative;z-index:1}
+.bcard .ic{position:absolute;right:20px;top:22px;width:48px;height:48px;border-radius:15px;background:var(--mint);color:var(--t9);display:grid;place-items:center;font-size:23px}
+.bcard .op{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--t8);position:relative;z-index:1}
+
+/* ---------- Fenêtres ---------- */
+.ov{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(13,20,20,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.ov.open{opacity:1;visibility:visible}
+.sheet{background:#fff;border-radius:24px;width:100%;max-width:780px;max-height:min(88vh,920px);max-height:min(88dvh,920px);display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.3);transform:translateY(20px) scale(.98);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.ov.open .sheet{transform:none}
+.sheet-h{display:flex;align-items:center;gap:14px;padding:20px 20px 18px 28px;border-bottom:1px solid var(--line)}
+.sheet-h h3{flex:1;font-size:19px;font-weight:800;color:var(--ink);line-height:1.3}
+.x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--mist1);color:var(--ink);font-size:21px;flex:none;transition:background .2s,transform .2s}
+.x:hover{background:var(--mist);transform:rotate(90deg)}
+.sheet-b{overflow-y:auto;padding:24px 28px 30px;overscroll-behavior:contain}
+.sheet-b p{margin-top:14px}
+.sheet-b p:first-child{margin-top:0}
+.sheet-b .lead{font-size:17.5px;margin-top:0}
+.sheet-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+.sheet-f button{font-weight:800;font-size:13.5px;letter-spacing:.7px;text-transform:uppercase;color:#fff;background:var(--t7);padding:12px 22px;border-radius:99px}
+.sheet-f button:hover{background:var(--t9)}
+
+.pts{display:grid;gap:10px;margin-top:18px}
+.pts.g2{grid-template-columns:1fr 1fr}
+.pt{background:var(--paper);border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.55}
+.pt>strong:first-child{display:block;margin-bottom:4px;font-size:15.5px}
+.pt.ic{display:flex;gap:14px}
+.pt.ic>.i{width:36px;height:36px;border-radius:11px;background:#fff;color:var(--t8);display:grid;place-items:center;font-size:17px;flex:none}
+.check{list-style:none;padding:0;display:grid;gap:10px;margin-top:18px}
+.check li{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border-radius:14px;padding:14px 16px;font-size:15.5px;line-height:1.5}
+.check li::before{content:'';flex:none;width:22px;height:22px;border-radius:50%;margin-top:1px;background:var(--t7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/13px no-repeat}
+.flow{display:grid;gap:0;margin-top:20px;position:relative}
+.fstep{display:grid;grid-template-columns:44px 1fr;gap:16px;position:relative;padding-bottom:22px}
+.fstep:last-child{padding-bottom:0}
+.fstep::before{content:'';position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--mist)}
+.fstep:last-child::before{display:none}
+.fstep .num{width:44px;height:44px;border-radius:50%;background:var(--t7);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;position:relative;z-index:1}
+.fstep h4{font-size:16.5px;font-weight:800;color:var(--ink);line-height:1.3;padding-top:10px}
+.fstep .aw{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--t8);background:var(--mint);border-radius:99px;padding:4px 10px}
+.fstep p{margin-top:8px;font-size:15.5px}
+.fstep dl{margin:10px 0 0;display:grid;gap:8px}
+.fstep dl div{background:var(--paper);border-radius:12px;padding:10px 14px;font-size:15px}
+.fstep dt{display:inline;font-weight:700;color:var(--ink)}
+.fstep dd{display:inline;margin:0}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4px}
+.tools .grp{background:var(--paper);border-radius:16px;padding:18px}
+.tools .grp h4{font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.35;display:flex;gap:10px;align-items:flex-start}
+.tools .grp h4 .i{width:32px;height:32px;border-radius:10px;background:var(--t7);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.fmt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.fmt div{background:var(--sun1);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.5}
+.fmt strong{display:block;margin-bottom:3px}
+.subh{margin-top:28px;font-size:13px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--t7)}
+
+/* ---------- Tablette et téléphone ---------- */
+@media (max-width:1100px){
+  .types{grid-template-columns:repeat(2,1fr)}
+  .screen{padding:44px 40px 48px}
+}
+@media (max-width:959px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;z-index:80;inset:0 auto 0 0;width:min(330px,88vw);transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 60px rgba(0,0,0,.2)}
+  .side.open{transform:none}
+  .scrim{display:block;position:fixed;inset:0;z-index:70;background:rgba(13,20,20,.45);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .scrim.open{opacity:1;visibility:visible}
+  .topbar{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;background:#fff;border-bottom:1px solid var(--line);position:relative}
+  .menu{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;color:var(--ink);flex:none}
+  .menu:hover{background:var(--mist1)}
+  .tb-t{flex:1;min-width:0}
+  .tb-t b{display:block;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-t span{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+  .tb-logo{width:96px;height:auto;flex:none}
+  .topbar .bar{position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0;background:transparent}
+  .split,.split.even{grid-template-columns:minmax(0,1fr);gap:30px}
+  .visual{position:static}
+  .cv{grid-template-columns:minmax(0,1fr)}
+  .cv-art{min-height:0;padding:30px 0 10px;order:-1}
+  .cv-art::before{width:300px;height:300px;right:-60px;top:-80px}
+  .cv-art svg.ill{width:70%;max-width:330px}
+  .cv-txt{padding:30px 34px 38px}
+  .build{grid-template-columns:minmax(0,1fr)}
+  .bcard{min-height:0;flex-direction:row;align-items:center;padding:20px 20px;gap:16px}
+  .bcard .ic{position:static;order:-1}
+  .bcard .n{display:none}
+  .bcard .op{display:none}
+  .bcard b{flex:1}
+  .bcard::after{display:none}
+  .bcard .arr{display:block}
+}
+.bcard .arr{display:none;color:var(--t7);font-size:20px;flex:none}
+@media (max-width:640px){
+  body{font-size:16px}
+  .screen{padding:26px 16px 34px}
+  .screen.cover{padding:16px}
+  .cv{border-radius:22px}
+  .cv-txt{padding:24px 22px 30px;text-align:center}
+  .cv .logo{margin:22px auto 0}
+  .cv-sub{margin-left:auto;margin-right:auto;font-size:16px}
+  .go{width:100%;justify-content:center}
+  .eyebrow{font-size:11.5px;letter-spacing:2px}
+  .lead{font-size:17.5px}
+  h2.t .en{margin-top:10px}
+  .trio{grid-template-columns:minmax(0,1fr);gap:10px}
+  .trio .card{flex-direction:row;align-items:center;padding:14px 16px}
+  .types{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .type{min-height:0;padding:16px 14px 14px;gap:10px}
+  .type .go2{display:none}
+  .type b{font-size:14px}
+  .type .n{font-size:20px;top:12px;right:13px}
+  .vs{grid-column:1/-1}
+  .vs .vsx{width:34px;height:34px;font-size:18px}
+  .tips{grid-template-columns:minmax(0,1fr)}
+  .duo{grid-template-columns:minmax(0,1fr)}
+  .seasons{grid-template-columns:1fr 1fr;gap:10px}
+  .season{padding:14px;font-size:14px}
+  .card{padding:20px}
+  .foot{padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .nbtn{padding:12px 16px}
+  .nbtn.prev .lbl{display:none}
+  .nbtn.prev{padding:12px}
+  .quote{font-size:20px;padding:20px 20px 20px 54px}
+  .quote::before{left:14px;font-size:56px}
+  .note{flex-direction:column;gap:10px;padding:18px}
+  .more{width:100%}
+  .mores{flex-direction:column}
+  .ov{padding:0;align-items:flex-end}
+  .sheet{border-radius:22px 22px 0 0;max-height:92vh;max-height:92dvh;transform:translateY(100%)}
+  .sheet-h{padding:16px 14px 14px 20px}
+  .sheet-h h3{font-size:17px}
+  .sheet-b{padding:20px 18px 26px}
+  .sheet-f{padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .sheet-f button{width:100%}
+  .pts.g2,.tools,.fmt{grid-template-columns:minmax(0,1fr)}
+  .funnel div{font-size:13px;height:42px}
+}
+@media (max-width:380px){
+  .types{grid-template-columns:minmax(0,1fr)}
+  .vs{grid-template-columns:minmax(0,1fr);}
+  .vs .vsx{justify-self:center;margin:-6px 0}
+  .tb-logo{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* ================= Module « Contenus et supports pédagogiques » ================= */
+a.more,a.bcard{text-decoration:none}
+.build.c4{grid-template-columns:repeat(4,1fr)}
+.bcard .tx{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.bcard small{display:block;font-size:14px;font-weight:500;color:var(--muted);line-height:1.45;position:relative;z-index:1;margin-top:-6px}
+.bcard p.d{font-size:14.5px;line-height:1.5;color:var(--body);position:relative;z-index:1;margin-top:-4px}
+
+/* Étape illustrée */
+.stepviz{border-radius:26px;background:var(--mist);position:relative;overflow:hidden;aspect-ratio:1/1.02;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px}
+.stepviz::before{content:'';position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:var(--mint);top:-18%;right:-22%}
+.stepviz::after{content:'';position:absolute;width:44%;aspect-ratio:1;border-radius:50%;background:#fff;opacity:.55;bottom:-12%;left:-10%}
+.stepviz>*{position:relative;z-index:1}
+.stepviz .big{width:124px;height:124px;border-radius:36px;background:#fff;display:grid;place-items:center;color:var(--t7);font-size:58px;box-shadow:var(--shadow)}
+.stepviz .big svg{stroke-width:1.6}
+.stepviz .k{font-size:12.5px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:var(--t8)}
+.stepviz .w{font-family:'DM Serif Display',Georgia,serif;font-size:40px;line-height:1;color:var(--ink)}
+.stepviz .col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.stepviz .s{font-size:15px;font-weight:600;color:var(--muted);max-width:240px;line-height:1.4}
+.stepviz .dots{display:flex;gap:7px}
+.stepviz .dots i{width:9px;height:9px;border-radius:50%;background:#fff}
+.stepviz .dots i.on{background:var(--t7);width:26px;border-radius:99px}
+.key{margin-top:22px;display:flex;gap:14px;align-items:flex-start;background:var(--mint);border-radius:var(--r);padding:18px 20px;font-weight:600;color:var(--t9);font-size:15.5px;line-height:1.5}
+.key svg{font-size:22px;color:var(--t7);margin-top:1px}
+
+/* Plan : anneau */
+.ring{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:repeat(3,auto);gap:14px 30px;align-items:center;margin-top:46px;position:relative}
+.ring::before{content:'';position:absolute;left:50%;top:50%;width:292px;height:292px;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed var(--t3);pointer-events:none}
+.core{grid-column:2;grid-row:1/4;width:200px;height:200px;border-radius:50%;background:var(--t8);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 0 0 14px var(--mint),0 18px 40px rgba(47,79,77,.25);position:relative;z-index:1}
+.core svg{font-size:30px;color:var(--mint)}
+.core b{color:#fff;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:27px;line-height:1.1;padding:0 18px}
+.node{position:relative;z-index:1;display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;text-align:left;font-size:16px;font-weight:700;color:var(--ink);line-height:1.3;transition:transform .2s,box-shadow .2s}
+.node:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 14px 32px rgba(47,79,77,.16)}
+.node .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--mist1);color:var(--t8);font-size:20px;flex:none;transition:background .2s,color .2s}
+.node:hover .ic{background:var(--t7);color:#fff}
+.node .ar{margin-left:auto;color:var(--t7);font-size:20px;flex:none}
+.node.n1{grid-column:1;grid-row:1}.node.n2{grid-column:3;grid-row:1}.node.n3{grid-column:3;grid-row:2}
+.node.n4{grid-column:3;grid-row:3}.node.n5{grid-column:1;grid-row:3}.node.n6{grid-column:1;grid-row:2}
+.node.n1,.node.n5{margin-right:-18px}.node.n2,.node.n4{margin-left:-18px}
+.node.n6{margin-right:24px}.node.n3{margin-left:24px}
+.advice{margin-top:34px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--t9);border-radius:var(--r);padding:18px 22px}
+.advice .lab{font-size:12.5px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:var(--sun)}
+.advice ul{list-style:none;padding:0;display:flex;gap:10px;flex-wrap:wrap;flex:1}
+.advice li{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:8px 14px 8px 10px;font-size:14px;font-weight:600}
+.advice li svg{color:var(--mint);font-size:17px}
+
+/* Formats */
+.fmts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fcard{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:15px 14px;text-align:left;font-size:15px;font-weight:700;color:var(--ink);line-height:1.3;transition:transform .2s,box-shadow .2s}
+.fcard .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--mist1);color:var(--t8);font-size:19px;flex:none;transition:background .2s,color .2s}
+.fcard .pl{margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--t7);color:#fff;display:grid;place-items:center;font-size:15px;flex:none;transition:transform .3s}
+button.fcard:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(13,20,20,.06),0 14px 32px rgba(47,79,77,.16)}
+button.fcard:hover .ic{background:var(--t7);color:#fff}
+button.fcard:hover .pl{transform:rotate(90deg)}
+div.fcard{background:var(--mist1);box-shadow:none}
+div.fcard .ic{background:#fff}
+.check.w li{background:#fff;box-shadow:var(--shadow)}
+
+/* Outils */
+.tools.wide{grid-template-columns:repeat(3,1fr);margin-top:28px;gap:16px}
+.tools.wide .grp{background:#fff;box-shadow:var(--shadow);padding:20px}
+.tools.wide .chips span{background:var(--paper);border-color:transparent}
+
+/* Contact */
+.contact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:10px}
+.clist{list-style:none;padding:0;display:grid;gap:10px;margin-top:26px}
+.clist li a,.clist li span.r{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:13px 16px;color:var(--ink);font-weight:700;text-decoration:none;font-size:15.5px;word-break:break-word}
+.clist li a:hover{background:var(--mist1)}
+.clist .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--mint);color:var(--t9);font-size:18px;flex:none}
+.socials{display:flex;gap:10px;margin-top:22px}
+.socials a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--t7);color:#fff;font-size:20px;transition:background .2s,transform .2s}
+.socials a:hover{background:var(--t9);transform:translateY(-2px)}
+.brand{border-radius:28px;background:var(--mist);aspect-ratio:1;display:grid;place-items:center;position:relative;overflow:hidden}
+.brand::before{content:'';position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:var(--mint);top:-14%;right:-16%}
+.brand img{position:relative;width:62%;height:auto;background:#fff;border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+
+/* Accordéons (bulles d'info) */
+.acc{list-style:none;padding:0;display:grid;gap:8px;margin-top:16px}
+.acc-i{background:var(--paper);border-radius:14px;transition:background .2s}
+.acc-h{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.35;border-radius:14px}
+div.acc-h{cursor:default}
+.acc-h .n{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--t8);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.acc-h .n svg{font-size:15px}
+.acc-h .chev{margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--t7);color:#fff;display:grid;place-items:center;font-size:15px;flex:none;transition:transform .3s}
+.acc-i.open{background:var(--mist1)}
+.acc-i.open .chev{transform:rotate(45deg)}
+.acc-b{display:none;padding:0 16px 16px 56px;font-size:15px;line-height:1.6}
+.acc-i.open .acc-b{display:block;animation:up .35s cubic-bezier(.2,.7,.2,1) both}
+.acc-b p+p{margin-top:10px}
+.acc.big .acc-h{font-size:16px;padding:16px}
+.acc.big .acc-b{padding:0 18px 18px}
+.rich ul,.rich ol{padding-left:20px;margin-top:8px}
+.rich li{margin-top:8px}
+.rich li::marker{color:var(--t7);font-weight:700}
+.rich ul ul{margin-top:6px}
+
+/* Image à points cliquables */
+.hotwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start;margin-top:4px}
+.hotwrap.land{grid-template-columns:minmax(0,1fr);gap:20px}
+.hot{background:var(--paper);border-radius:18px;padding:18px}
+.hot-in{position:relative;margin:0 auto}
+.hot-in img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 4px 18px rgba(47,79,77,.16)}
+.pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:800;font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(255,255,255,.95),0 4px 12px rgba(0,0,0,.25);transition:background .2s,color .2s,transform .2s}
+.pin::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--sun);animation:ping 2s infinite;pointer-events:none}
+@keyframes ping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.7);opacity:0}}
+.pin:hover{transform:translate(-50%,-50%) scale(1.1)}
+.pin.on{background:var(--t7);color:#fff}
+.pin.on::after,.hot.used .pin::after{animation:none;opacity:0}
+.hot-cap{margin-top:16px;background:#fff;border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.55;min-height:64px}
+.hot-cap .hint{display:flex;gap:10px;align-items:center;color:var(--muted);font-weight:600}
+.hot-cap .hint svg{color:var(--t7);font-size:18px}
+.hot-cap p+p{margin-top:8px}
+.zoomlink{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;font-weight:700;color:var(--t8);text-decoration:none}
+.zoomlink:hover{color:var(--ink)}
+.bookl{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:11px 18px 11px 12px;border-radius:99px;background:var(--sun1);color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none;transition:background .2s}
+.bookl .i{width:30px;height:30px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:15px}
+.bookl:hover{background:var(--sun)}
+.mecas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mecas span{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;color:var(--ink);line-height:1.3}
+.mecas span::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--t7);flex:none}
+.alert{display:flex;gap:12px;align-items:center;background:var(--sun1);border-radius:14px;padding:14px 16px;font-weight:700;color:var(--ink);margin-bottom:18px}
+.alert svg{color:#9a7310;font-size:20px}
+
+@media (max-width:1100px){
+  .build.c4{grid-template-columns:repeat(2,1fr)}
+  .tools.wide{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:959px){
+  .build.c4{grid-template-columns:minmax(0,1fr)}
+  .bcard small,.bcard p.d{margin-top:2px}
+  .bcard .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+  .ring{grid-template-columns:minmax(0,1fr);gap:10px}
+  .ring::before{display:none}
+  .core{grid-column:auto;grid-row:auto;width:auto;height:auto;border-radius:var(--r);flex-direction:row;padding:18px;box-shadow:none;margin-bottom:6px}
+  .core b{font-size:24px;padding:0}
+  .node{grid-column:auto!important;grid-row:auto!important;margin:0!important}
+  .contact{grid-template-columns:minmax(0,1fr)}
+  .brand{display:none}
+  .stepviz{aspect-ratio:auto;padding:26px 20px;flex-direction:row;justify-content:flex-start;text-align:left;gap:18px}
+  .stepviz .big{width:76px;height:76px;border-radius:22px;font-size:36px}
+  .stepviz .w{font-size:30px}
+  .stepviz .k,.stepviz .dots{display:none}
+  .stepviz .s{max-width:none}
+  .stepviz .col{align-items:flex-start;gap:6px}
+}
+@media (max-width:640px){
+  .fmts{grid-template-columns:minmax(0,1fr);gap:8px}
+  .tools.wide{grid-template-columns:minmax(0,1fr)}
+  .hotwrap{grid-template-columns:minmax(0,1fr)}
+  .mecas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .acc-b{padding:0 14px 14px 14px}
+  .advice{padding:16px}
+  .advice ul{flex-direction:column;align-items:flex-start}
+  .stepviz{padding:20px 16px}
+  .stepviz .big{width:64px;height:64px;font-size:30px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== Menu latéral ========== -->
+  <aside class="side" id="side" aria-label="Sommaire du module">
+    <div class="side-top">
+      <img class="logo" src="img/logo.png" alt="DigiQuest, marketing digital et e-learning">
+      <p class="mod">Évaluations et Gamification</p>
+      <div class="prog"><div class="bar"><i id="barSide"></i></div><span id="pcSide">0 %</span></div>
+    </div>
+    <nav class="nav"><ol id="nav"></ol></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu" id="menuBtn" aria-label="Ouvrir le sommaire" aria-controls="side" aria-expanded="false"><i data-lucide="menu"></i></button>
+      <div class="tb-t"><b id="tbTitle">Tests, Évaluations, Quiz et Questionnaires</b><span id="tbCount">1 / 2</span></div>
+      <img class="tb-logo" src="img/logo.png" alt="">
+      <div class="bar"><i id="barTop"></i></div>
+    </header>
+
+    <main class="stage" id="stage">
+
+<!-- ===================== 12. TESTS, ÉVALUATIONS, QUIZ ===================== -->
+<section class="screen" id="tests" data-chap="Tests, Évaluations, Quiz et Questionnaires" data-icon="clipboard-check" data-short="Tests, Évaluations, Quiz et Questionnaires">
+  <h2 class="t rv">Tests, Évaluations, Quiz et Questionnaires</h2>
+  <div class="build">
+    <button class="bcard rv" data-panel="pn-competences"><span class="n">1</span><span class="ic"><i data-lucide="network"></i></span><span class="tx"><b>Les compétences</b><p class="d">Lister l’ensemble des compétences que les élèves doivent acquérir.</p></span><span class="op">+ info <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-panel="pn-criteres"><span class="n">2</span><span class="ic"><i data-lucide="flag"></i></span><span class="tx"><b>Les critères de réussite</b><p class="d">Établir un critère de réussite en face de chaque compétence.</p></span><span class="op">+ info <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-panel="pn-evaluations"><span class="n">3</span><span class="ic"><i data-lucide="file-check"></i></span><span class="tx"><b>Les moyens de valider les acquis</b><p class="d">Lister les modalités pour évaluer les compétences des apprenants : quiz, évaluations, exercices, etc.</p></span><span class="op">+ info <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+  </div>
+</section>
+
+<!-- ===================== 13. GAMIFICATION ===================== -->
+<section class="screen" id="gamification" data-chap="Gamification" data-icon="gamepad-2" data-short="Gamification">
+  <p class="eyebrow rv">Gamification</p>
+  <h2 class="t rv">Gamification</h2>
+  <div class="build">
+    <button class="bcard rv" data-panel="pn-gamif-def"><span class="n">1</span><span class="ic"><i data-lucide="puzzle"></i></span><b>Définition</b><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-panel="pn-gamif-avantages"><span class="n">2</span><span class="ic"><i data-lucide="trophy"></i></span><b>Avantages</b><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+    <button class="bcard rv" data-panel="pn-gamif-mise"><span class="n">3</span><span class="ic"><i data-lucide="rocket"></i></span><b>Mise en place</b><span class="op">En savoir plus <i data-lucide="arrow-right"></i></span><i class="arr" data-lucide="arrow-right"></i></button>
+  </div>
+  <div><a class="more sun rv" href="https://www.amazon.fr/bo%C3%AEte-%C3%A0-outils-gamification/dp/210081690X/" target="_blank" rel="noopener"><span class="pl"><i data-lucide="book-open"></i></span>Livre pour aller plus loin</a></div>
+</section>
+    </main>
+
+    <footer class="foot">
+      <button class="nbtn prev" id="prev" aria-label="Page précédente"><i data-lucide="arrow-left"></i><span class="lbl">Précédent</span></button>
+      <span class="count" id="count">1 / 2</span>
+      <button class="nbtn next" id="next"><span id="nextLbl">Suivant</span><i data-lucide="arrow-right"></i></button>
+    </footer>
+  </div>
+</div>
+
+<!-- ===================== FENÊTRE ===================== -->
+<div class="ov" id="ov" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-h"><h3 id="sheetTitle"></h3><button class="x" id="sheetX" aria-label="Fermer"><i data-lucide="x"></i></button></div>
+    <div class="sheet-b" id="sheetBody"></div>
+    <div class="sheet-f"><button id="sheetOk">Fermer</button></div>
+  </div>
+</div>
+
+<!-- ===================== CONTENUS DES FENÊTRES ===================== -->
+
+<template id="pn-competences" data-title="Les compétences">
+  <div class="flow">
+    <div class="fstep"><span class="num">1</span><div><h4>Identification des compétences clés</h4><p>Commencez par identifier les compétences clés que les apprenants doivent développer grâce à votre formation. Il peut s'agir de compétences techniques, de compétences cognitives, de compétences comportementales, etc.</p></div></div>
+    <div class="fstep"><span class="num">2</span><div><h4>Classement par pertinence</h4><p>Classez les compétences en fonction de leur pertinence par rapport aux objectifs d'apprentissage de la formation. Mettez en avant les compétences les plus cruciales.</p></div></div>
+    <div class="fstep"><span class="num">3</span><div><h4>Objectifs d'apprentissage</h4><p>Assurez-vous que chaque compétence est liée à des objectifs d'apprentissage spécifiques. Les objectifs d'apprentissage décrivent ce que les apprenants seront capables de faire après avoir suivi la formation.</p></div></div>
+    <div class="fstep"><span class="num">4</span><div><h4>Mises à jour</h4><p>Soyez prêt à mettre à jour la liste des compétences si de nouvelles compétences deviennent pertinentes ou si certaines compétences évoluent avec le temps.</p></div></div>
+    <div class="fstep"><span class="num">5</span><div><h4>Transparence</h4><p>Communiquez clairement aux apprenants les compétences qu'ils sont censés acquérir grâce à la formation. Cela aide à créer des attentes claires.</p></div></div>
+  </div>
+</template>
+
+<!-- Tests : critères de réussite -->
+<template id="pn-criteres" data-title="Les critères de réussite">
+  <div class="flow">
+    <div class="fstep"><span class="num">1</span><div><h4>Définir des objectifs d'apprentissage clairs</h4><p>Avant de créer des critères de réussite, identifiez précisément les objectifs que vous souhaitez que les apprenants atteignent. Les objectifs doivent être spécifiques, mesurables, atteignables, pertinents et temporels (SMART).</p></div></div>
+    <div class="fstep"><span class="num">2</span><div><h4>Décider des indicateurs de réussite</h4><p>Pour chaque objectif, déterminez les indicateurs ou les mesures qui permettront de déterminer si un apprenant a réussi. Par exemple, si l'objectif est d'apprendre une compétence particulière, l'indicateur pourrait être la réalisation d'une tâche ou la notation dans un quiz.</p></div></div>
+    <div class="fstep"><span class="num">3</span><div><h4>Fixer des seuils de réussite</h4><p>Établissez des seuils ou des critères spécifiques qui indiquent quand un apprenant a réussi un objectif. Ces seuils peuvent être exprimés en pourcentage, en note minimale, en nombre d'erreurs autorisées, etc.</p></div></div>
+    <div class="fstep"><span class="num">4</span><div><h4>Transparence</h4><p>Communiquez clairement aux apprenants les critères de réussite dès le début de la formation. Cela leur permet de comprendre ce qui est attendu d'eux et de se préparer en conséquence.</p></div></div>
+    <div class="fstep"><span class="num">5</span><div><h4>Adaptation</h4><p>Soyez prêt à ajuster les critères de réussite si des changements dans la formation ou dans les objectifs se révèlent nécessaires au fil du temps.</p></div></div>
+  </div>
+</template>
+
+<!-- Tests : évaluations, tests, quiz -->
+<template id="pn-evaluations" data-title="Les évaluations, les tests et les quiz">
+  <p class="lead">La fréquence des quiz dans une formation en ligne peut être planifiée de manière stratégique pour améliorer l'apprentissage.</p>
+  <p>En plus des évaluations de début et de fin de formation, l'ajout de quiz entre les modules renforce la compréhension tout en favorisant l'engagement des apprenants. Un questionnaire effectué 3 mois après la formation permet d'évaluer la rétention à long terme.</p>
+  <p>Cette approche est considérée comme une stratégie progressive d'amélioration de la compréhension et de l'engagement tout au long de la formation.</p>
+  <ul class="acc big" style="margin-top:22px">
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="layers"></i></span>Différents types d’évaluations<span class="chev"><i data-lucide="plus"></i></span></button>
+      <div class="acc-b rich"><ul>
+        <li><strong>Prédictive ou auto-diagnostic (en amont de la formation) :</strong> l’apprenant a-t-il les prérequis nécessaires pour suivre cette formation ? Cela permet d’évaluer les connaissances ou compétences préexistantes et donc de prédire le niveau pour adapter et personnaliser les contenus s’il existe plusieurs parcours de formations.</li>
+        <li><strong>Formative</strong> : elle se déroule tout au long de la formation, avec pour objectif principal de suivre la progression des apprenants, de les aider à s'améliorer, à renforcer leurs compétences et à assimiler de nouvelles informations. Ils peuvent prendre plusieurs formes (Quiz, QCM, devoirs), notamment :
+          <ul><li><strong>Déduction :</strong> Les apprenants doivent tirer des conclusions à partir d'informations fournies.</li><li><strong>Induction :</strong> Les apprenants doivent généraliser des concepts à partir d'exemples spécifiques.</li><li><strong>Analogie :</strong> Les apprenants doivent établir des liens entre des concepts similaires.</li></ul></li>
+        <li><strong>Sommative, évaluative et Certificative</strong> : pour mesurer le niveau de compétence ou de connaissance que les apprenants ont atteint à la fin d'une formation. Elle est utilisée pour attribuer des notes, des certifications ou des diplômes et déterminer si les apprenants ont atteint les objectifs d'apprentissage.</li>
+      </ul></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n"><i data-lucide="circle-help"></i></span>Différents types de Quiz<span class="chev"><i data-lucide="plus"></i></span></button>
+      <div class="acc-b rich"><ol>
+        <li><strong>QCM ("Questions à Choix Multiples")</strong> : Les apprenants doivent choisir la réponse correcte parmi plusieurs options proposées. C'est un format courant pour évaluer la compréhension des concepts.</li>
+        <li><strong>QRL (Questions à Réponses Libres)</strong> : cela demande aux apprenants de fournir des réponses complètes sans options prédéfinies. Elles sont souvent utilisées pour évaluer la capacité à expliquer des concepts ou résoudre des problèmes.</li>
+        <li><strong>Textes à Trous :</strong> ce sont des questions où une partie du texte est manquante, et les apprenants doivent remplir les blancs avec les informations appropriées.</li>
+        <li><strong>Vrai/Faux :</strong> il s’agit de déterminer si une déclaration donnée est vraie ou fausse. C'est un format simple pour évaluer la connaissance des faits.</li>
+        <li><strong>Appariement :</strong> cela consiste à faire correspondre des éléments de deux colonnes. Les apprenants doivent associer correctement les éléments pour répondre correctement à la question.</li>
+      </ol></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">1</span>Conseils pour créer un quiz (PARTIE 1)<span class="chev"><i data-lucide="plus"></i></span></button>
+      <div class="acc-b rich"><ul>
+        <li><strong>Aligné avec les objectifs d'apprentissage et les critères de réussite</strong> : Assurez-vous que les quiz soient alignés avec les objectifs d'apprentissage et les critères de réussite. Les questions de l'évaluation devraient refléter les compétences que vous attendez des apprenants.</li>
+        <li><strong>Équilibre de difficulté</strong> : Assurez-vous que le niveau de difficulté des questions est approprié pour le public cible. Évitez les questions trop faciles ou trop difficiles pour maintenir l'engagement des apprenants.</li>
+        <li><strong>Variété de formats</strong> : Variez les types de questions, comme les QCM, les questions à réponses libres, les textes à trous, les questions Vrai/Faux, et les questions d'appariement. Cela rendra le quiz plus intéressant et stimulant.</li>
+        <li><strong>Clarté des consignes</strong> : Rédigez des consignes claires et concises pour chaque question. Assurez-vous que les apprenants comprennent ce qui est attendu d'eux.</li>
+        <li><strong>Répartition équilibrée</strong> : Répartissez les questions de manière équilibrée sur l'ensemble du contenu de formation. Évitez de concentrer trop de questions sur une seule section.</li>
+      </ul></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">2</span>Conseils pour créer un quiz (PARTIE 2)<span class="chev"><i data-lucide="plus"></i></span></button>
+      <div class="acc-b rich"><ul>
+        <li><strong>Objectifs d'apprentissage</strong> : Assurez-vous que chaque question est alignée sur un objectif d'apprentissage spécifique. Le quiz doit évaluer la compréhension des concepts clés.</li>
+        <li><strong>Variété de niveaux de compétence</strong> : Intégrez des questions qui évaluent différents niveaux de compétence, de la mémorisation à la synthèse et à l'application des connaissances.</li>
+        <li><strong>Feedback constructif</strong> : Fournissez des retours d'information utiles après chaque question pour aider les apprenants à comprendre leurs erreurs et à s'améliorer.</li>
+        <li><strong>Chronométrage</strong> : Si le quiz est limité dans le temps, indiquez clairement la durée allouée et assurez-vous qu'elle est suffisante pour répondre à toutes les questions.</li>
+        <li><strong>Mixte de question</strong> : Équilibrez les questions de base avec des questions plus complexes pour évaluer une gamme de compétences.</li>
+        <li><strong>Testez le quiz</strong> : Effectuez des tests pour vous assurer que le quiz fonctionne correctement, que les questions sont sans ambiguïté et que les réponses sont correctes.</li>
+      </ul></div></li>
+  </ul>
+</template>
+
+<!-- Gamification : définition -->
+<template id="pn-gamif-def" data-title="C'est quoi la gamification (ou ludification) ?">
+  <p class="lead">C'est une méthode qui consiste à répéter une information ou un concept de façon ludique pour atteindre un objectif spécifique.</p>
+  <p>Elle entre dans le champ de la neuropédagogie et est recommandée par l'ingénierie pédagogique.</p>
+  <div class="key"><i data-lucide="lightbulb"></i><p>Cela ne veut pas dire de créer une formation entièrement ludique et gamifiée ni de maîtriser la 3D mais de mettre en place quelques mécanismes à certains moments stratégiques de la formation.</p></div>
+  <p class="subh">Pour gamifier sa formation on utilise des "mécanismes ludiques"</p>
+  <div class="mecas">
+    <span>Jeux</span><span>Quiz</span><span>Système de points</span><span>Badges de classement</span><span>Barres de progression</span><span>Débloquer des tuto ou modules secrets</span><span>Récompenses ou cadeaux</span><span>Devinettes</span><span>Activités interactives</span><span>Scénarios interactifs</span><span>Défis et missions</span><span>Collaborations sociales</span>
+  </div>
+</template>
+
+<!-- Gamification : avantages -->
+<template id="pn-gamif-avantages" data-title="Pourquoi utiliser la gamification ?">
+  <p class="lead">Elle permet un <strong>passage à l'action</strong> des apprenants et donc de <strong>susciter leur intérêt</strong> et de les <strong>engager</strong> davantage dans la formation et les apprentissages. Mais aussi de <strong>mieux comprendre et mémoriser</strong> les concepts parfois plus difficiles.</p>
+  <p>Cette méthode permettra aussi de <strong>récompenser</strong> vos apprenants et de vous <strong>différencier de la concurrence.</strong></p>
+</template>
+
+<!-- Gamification : mise en place -->
+<template id="pn-gamif-mise" data-title="Comment gamifier sa formation en ligne ?">
+  <ul class="acc" style="margin-top:0">
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">1</span>Définissez des objectifs clairs<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Avant de commencer à gamifier votre formation, identifiez les objectifs pédagogiques que vous souhaitez atteindre. Quelles compétences ou connaissances les apprenants doivent-ils acquérir ? La gamification doit être alignée sur ces objectifs.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">2</span>Connaissez votre public cible<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Comprenez le profil de vos apprenants, leurs besoins, leurs préférences et leur niveau de familiarité avec la gamification. Cela vous aidera à concevoir des éléments ludiques adaptés à votre public.</p></div></li>
+    <li class="acc-i"><div class="acc-h"><span class="n">3</span>Repérer les points de blocages et les problèmes/moments de désengagement</div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">4</span>Choisissez les mécanismes ludiques appropriés et identifier les leviers d'engagement les plus pertinents (ne pas hésiter à échanger directement avec vos apprenants)<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Sélectionnez les éléments de gamification qui correspondent le mieux à votre contenu et à votre public.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">5</span>Intégrez la progression<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Créez une structure de progression claire pour la formation, en montrant aux apprenants où ils en sont dans leur parcours. Utilisez des indicateurs visuels pour rendre la progression transparente.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">6</span>Offrez des récompenses motivantes<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Les récompenses, comme des badges, des points, des médailles ou des certificats virtuels, doivent être attrayantes pour les apprenants et liées à leurs réalisations.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">7</span>Encouragez la compétition saine<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Si cela convient à votre public, utilisez des classements pour stimuler la compétition. Assurez-vous que les classements sont accessibles à tous, de manière à ne pas décourager les apprenants moins performants.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">8</span>Fournissez une rétroaction constructive<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Donnez aux apprenants des commentaires sur leurs performances de manière constructive. Indiquez ce qui a été bien fait et suggérez des améliorations.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">9</span>Soyez créatif et engageant<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Créez une histoire ou un contexte immersif qui capte l'attention des apprenants. L'élément narratif peut rendre l'apprentissage plus intéressant.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">10</span>Testez et ajustez<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Avant de déployer la formation, testez-la avec un groupe pilote pour recueillir des retours d'expérience. En fonction des commentaires, apportez des ajustements pour améliorer la gamification.</p></div></li>
+    <li class="acc-i"><button class="acc-h" aria-expanded="false"><span class="n">11</span>Évaluez les résultats<span class="chev"><i data-lucide="plus"></i></span></button><div class="acc-b"><p>Mesurez l'efficacité de la gamification en surveillant les performances des apprenants, leur taux de participation et leur rétention des informations. Utilisez ces données pour apporter des améliorations continues.</p></div></li>
+  </ul>
+</template>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+(function(){
+  var $=function(s,c){return (c||document).querySelector(s)}, $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+  var screens=$$('.screen'), N=screens.length, cur=0;
+  var stage=$('#stage'), side=$('#side'), scrim=$('#scrim'), menuBtn=$('#menuBtn');
+  var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  var KEY='dq-evaluations-';
+  var seen={}; try{seen=JSON.parse(store.get(KEY+'seen')||'{}')||{}}catch(e){seen={}}
+
+  // Animation en cascade
+  screens.forEach(function(s){$$('.rv',s).forEach(function(el,i){el.style.setProperty('--i',i)})});
+
+  // Sommaire généré à partir des écrans
+  var chaps=[], byName={};
+  screens.forEach(function(s,i){
+    var c=s.dataset.chap;
+    if(!byName[c]){byName[c]={name:c,icon:s.dataset.icon||'circle',idx:[]};chaps.push(byName[c])}
+    byName[c].idx.push(i);
+  });
+  var nav=$('#nav');
+  chaps.forEach(function(c){
+    var li=document.createElement('li');li.className='chap';
+    var b=document.createElement('button');
+    b.innerHTML='<span class="ic"><i data-lucide="'+c.icon+'"></i></span><span>'+c.name+'</span><i class="ok" data-lucide="circle-check"></i>';
+    b.addEventListener('click',function(){go(c.idx[0]);closeMenu()});
+    li.appendChild(b);
+    if(c.idx.length>1){
+      var ol=document.createElement('ol');ol.className='sub';
+      c.idx.forEach(function(i){
+        var sb=document.createElement('button');sb.textContent=screens[i].dataset.short;sb.dataset.i=i;
+        sb.addEventListener('click',function(){go(i);closeMenu()});
+        var sl=document.createElement('li');sl.appendChild(sb);ol.appendChild(sl);
+      });
+      li.appendChild(ol);
+    }
+    c.li=li;nav.appendChild(li);
+  });
+
+  // Pastilles 1 à 8 sur les pages de types
+  var typeIdx=screens.map(function(s,i){return s.dataset.type?i:-1}).filter(function(i){return i>=0});
+  typeIdx.forEach(function(i){
+    var wrap=document.createElement('div');wrap.className='steps';wrap.setAttribute('aria-label','Étapes du brainstorming');
+    typeIdx.forEach(function(j,k){
+      var b=document.createElement('button');b.textContent=k+1;b.setAttribute('aria-label',screens[j].dataset.short);b.title=screens[j].dataset.short;
+      if(j===i){b.className='on';b.setAttribute('aria-current','true')}
+      b.addEventListener('click',function(){go(j)});wrap.appendChild(b);
+    });
+    var host=$('.split>div',screens[i])||screens[i];host.insertBefore(wrap,host.firstChild);
+  });
+
+  function go(i,noScroll){
+    i=Math.max(0,Math.min(N-1,i));
+    screens[cur].classList.remove('on');
+    cur=i;var s=screens[cur];
+    // relance des animations
+    void s.offsetWidth; s.classList.add('on');
+    if(!noScroll){stage.style.scrollBehavior='auto';stage.scrollTop=0;stage.style.scrollBehavior=''}
+    stage.classList.toggle('cover-on',s.classList.contains('cover'));
+    seen[cur]=1;store.set(KEY+'seen',JSON.stringify(seen));store.set(KEY+'pos',cur);
+    var pc=Math.round(cur/(N-1)*100);
+    $('#barSide').style.width=pc+'%';$('#barTop').style.width=pc+'%';$('#pcSide').textContent=pc+' %';
+    $('#count').textContent=(cur+1)+' / '+N;$('#tbCount').textContent=(cur+1)+' / '+N;
+    $('#tbTitle').textContent=s.dataset.short===s.dataset.chap?s.dataset.chap:s.dataset.chap+' · '+s.dataset.short;
+    $('#prev').disabled=cur===0;
+    $('#nextLbl').textContent=cur===N-1?'Accueil':'Suivant';
+    chaps.forEach(function(c){
+      var on=c.idx.indexOf(cur)>=0;c.li.classList.toggle('on',on);
+      c.li.classList.toggle('done',c.idx.every(function(k){return seen[k]}));
+    });
+    $$('.sub button').forEach(function(b){var k=+b.dataset.i;b.classList.toggle('on',k===cur);b.classList.toggle('seen',!!seen[k]);if(k===cur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  }
+  function next(){go(cur===N-1?0:cur+1)}
+  function prev(){go(cur-1)}
+  $('#next').addEventListener('click',next);
+  $('#prev').addEventListener('click',prev);
+  $$('[data-go="next"]').forEach(function(b){b.addEventListener('click',next)});
+  $$('[data-goto]').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.dataset.goto);go(screens.indexOf(t))})});
+
+  // Menu mobile
+  function openMenu(){side.classList.add('open');scrim.classList.add('open');menuBtn.setAttribute('aria-expanded','true')}
+  function closeMenu(){side.classList.remove('open');scrim.classList.remove('open');menuBtn.setAttribute('aria-expanded','false')}
+  menuBtn.addEventListener('click',openMenu);scrim.addEventListener('click',closeMenu);
+
+  // Fenêtres
+  var ov=$('#ov'),body=$('#sheetBody'),title=$('#sheetTitle'),lastFocus=null;
+  function openPanel(id,from){
+    var t=document.getElementById(id);if(!t)return;
+    title.textContent=t.dataset.title||'';body.innerHTML='';body.appendChild(t.content.cloneNode(true));
+    if(window.lucide)lucide.createIcons({attrs:{'aria-hidden':'true'}});
+    body.scrollTop=0;lastFocus=from||document.activeElement;
+    ov.classList.add('open');ov.setAttribute('aria-hidden','false');
+    setTimeout(function(){$('#sheetX').focus()},60);
+  }
+  function closePanel(){
+    if(!ov.classList.contains('open'))return;
+    ov.classList.remove('open');ov.setAttribute('aria-hidden','true');
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  $$('[data-panel]').forEach(function(b){b.addEventListener('click',function(){openPanel(b.dataset.panel,b)})});
+  $('#sheetX').addEventListener('click',closePanel);$('#sheetOk').addEventListener('click',closePanel);
+  ov.addEventListener('click',function(e){if(e.target===ov)closePanel()});
+  ov.addEventListener('keydown',function(e){
+    if(e.key!=='Tab')return;
+    var f=$$('button,a[href],[tabindex]:not([tabindex="-1"])',$('.sheet',ov));if(!f.length)return;
+    var a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  });
+
+  // Clavier
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){if(ov.classList.contains('open'))closePanel();else closeMenu();return}
+    if(ov.classList.contains('open')||side.classList.contains('open'))return;
+    if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;
+    if(e.key==='ArrowRight'){next()}else if(e.key==='ArrowLeft'){prev()}
+  });
+
+  // Glisser sur téléphone
+  var sx=0,sy=0,st=0;
+  stage.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+  stage.addEventListener('touchend',function(e){
+    var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Date.now()-st<700&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){dx<0?next():prev()}
+  },{passive:true});
+
+  // Départ : #N dans l'adresse, sinon reprise où on s'était arrêté
+  var h=parseInt((location.hash||'').slice(1),10), start=0;
+  if(h>=1&&h<=N)start=h-1;else{var p=parseInt(store.get(KEY+'pos'),10);if(p>0&&p<N)start=p}
+  screens[0].classList.add('on');go(start,true);
+  window.addEventListener('hashchange',function(){var k=parseInt(location.hash.slice(1),10);if(k>=1&&k<=N&&k-1!==cur)go(k-1)});
+  try{var qp=new URLSearchParams(location.search).get('fenetre');if(qp)setTimeout(function(){openPanel(qp)},50)}catch(e){}
+
+  // Bulles d'info en accordéon, et points cliquables sur les images
+  document.addEventListener('click',function(e){
+    var h=e.target.closest&&e.target.closest('button.acc-h');
+    if(h){var it=h.parentNode,o=!it.classList.contains('open');it.classList.toggle('open',o);h.setAttribute('aria-expanded',o?'true':'false');return}
+    var p=e.target.closest&&e.target.closest('.pin');
+    if(p){
+      var hot=p.closest('.hot');hot.classList.add('used');
+      $$('.pin',hot).forEach(function(x){x.classList.toggle('on',x===p);x.setAttribute('aria-pressed',x===p?'true':'false')});
+      $('.hot-cap',hot).innerHTML=p.getAttribute('data-tip');
+    }
+  });
+
+  if(window.lucide)lucide.createIcons({attrs:{'aria-hidden':'true'}});
+})();
+</script>
+</body>
+</html>
